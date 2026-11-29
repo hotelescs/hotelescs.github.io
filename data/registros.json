@@ -1,8 +1,8 @@
 {
- "total": 46723,
- "añadidos": 22233,
+ "total": 46682,
+ "añadidos": 22192,
  "por_region": {
-  "Andalucía": 1193,
+  "Andalucía": 1151,
   "Aragón": 2238,
   "Asturias": 18,
   "C. Valenciana": 1952,
@@ -14,7 +14,7 @@
   "Madrid": 1131,
   "Murcia": 733,
   "Navarra": 1490,
-  "País Vasco": 805
+  "País Vasco": 806
  },
  "fuentes": [
   {
@@ -568,8 +568,8 @@
     "Hoteles": 338,
     "Pensiones": 330,
     "Casas Rurales": 297,
-    "Apartamentos": 224,
-    "Agroturismos": 158,
+    "Apartamentos": 225,
+    "Agroturismos": 157,
     "Albergues": 87,
     "Campings": 28,
     "Hotel-Apartamento": 21
@@ -639,8 +639,8 @@
    "url": "https://opendata.euskadi.eus/contenidos/ds_recursos_turisticos/alojamientos_rurales_euskadi/opendata/alojamientos.geojson",
    "filas": 423,
    "resultado": {
-    "ya estaba": 377,
-    "añadido": 40,
+    "ya estaba": 376,
+    "añadido": 41,
     "repetido en la fuente": 6
    },
    "errores": [],
@@ -2776,25 +2776,25 @@
    "fuente": "and",
    "region": "Andalucía",
    "url": "https://datos.juntadeandalucia.es/api/v0/openrta/all?format=csv",
-   "filas": 178862,
+   "filas": 179145,
    "resultado": {
-    "ya estaba": 1601,
-    "añadido": 1187,
-    "excluido (VUT, camping...)": 37332,
-    "repetido en la fuente": 11,
-    "sin nombre": 138725,
-    "añadido (ubicación aproximada)": 6
+    "ya estaba": 1487,
+    "añadido": 1149,
+    "excluido (VUT, camping...)": 27630,
+    "repetido en la fuente": 9,
+    "sin nombre": 148868,
+    "añadido (ubicación aproximada)": 2
    },
    "errores": [],
    "tipos": {
-    "Completa": 31973,
-    "": 4215,
-    "Hotel": 1397,
-    "Por habitaciones": 1145,
-    "Pensión": 665,
-    "Hostal": 596,
-    "Hotel-Apartamento": 89,
-    "Albergue": 57
+    "Completa": 23294,
+    "": 3633,
+    "Hotel": 1286,
+    "Por habitaciones": 703,
+    "Pensión": 653,
+    "Hostal": 572,
+    "Hotel-Apartamento": 84,
+    "Albergue": 52
    },
    "columnas": [
     "active_tourism_activities",
