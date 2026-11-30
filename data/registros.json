@@ -1,11 +1,11 @@
 {
- "total": 46682,
- "añadidos": 22192,
+ "total": 46685,
+ "añadidos": 22194,
  "por_region": {
   "Andalucía": 1151,
-  "Aragón": 2238,
+  "Aragón": 2237,
   "Asturias": 18,
-  "C. Valenciana": 1952,
+  "C. Valenciana": 1955,
   "Canarias": 2630,
   "Castilla y León": 4389,
   "Cataluña": 3824,
@@ -971,8 +971,8 @@
    "filas": 1603,
    "resultado": {
     "ya estaba": 577,
-    "añadido (ubicación aproximada)": 921,
-    "sin ubicación": 99,
+    "añadido (ubicación aproximada)": 924,
+    "sin ubicación": 96,
     "repetido en la fuente": 4,
     "sin nombre": 2
    },
@@ -1871,8 +1871,8 @@
    "url": "https://opendata.aragon.es/GA_OD_Core/download?resource_id=65&formato=csv",
    "filas": 946,
    "resultado": {
-    "añadido (ubicación aproximada)": 416,
-    "ya estaba": 442,
+    "añadido (ubicación aproximada)": 415,
+    "ya estaba": 443,
     "sin ubicación": 79,
     "repetido en la fuente": 9
    },
@@ -2776,13 +2776,13 @@
    "fuente": "and",
    "region": "Andalucía",
    "url": "https://datos.juntadeandalucia.es/api/v0/openrta/all?format=csv",
-   "filas": 179145,
+   "filas": 179151,
    "resultado": {
     "ya estaba": 1487,
     "añadido": 1149,
     "excluido (VUT, camping...)": 27630,
     "repetido en la fuente": 9,
-    "sin nombre": 148868,
+    "sin nombre": 148874,
     "añadido (ubicación aproximada)": 2
    },
    "errores": [],
