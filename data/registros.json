@@ -1,20 +1,26 @@
 {
- "total": 46954,
- "añadidos": 22448,
+ "total": 66196,
+ "añadidos": 41681,
  "por_region": {
-  "Andalucía": 1400,
-  "Aragón": 2240,
-  "Asturias": 18,
-  "C. Valenciana": 1952,
-  "Canarias": 2629,
-  "Castilla y León": 4389,
-  "Cataluña": 3829,
-  "Extremadura": 1812,
-  "Galicia": 18,
-  "Madrid": 1133,
-  "Murcia": 733,
-  "Navarra": 1490,
-  "País Vasco": 805
+  "Andalucía": 5102,
+  "Aragón": 2903,
+  "Asturias": 1001,
+  "Baleares": 2023,
+  "C. Valenciana": 3412,
+  "Canarias": 3742,
+  "Cantabria": 609,
+  "Castilla y León": 5822,
+  "Castilla-La Mancha": 1512,
+  "Cataluña": 6085,
+  "Ceuta": 9,
+  "Extremadura": 2167,
+  "Galicia": 1442,
+  "La Rioja": 177,
+  "Madrid": 1704,
+  "Melilla": 5,
+  "Murcia": 1020,
+  "Navarra": 1845,
+  "País Vasco": 1101
  },
  "fuentes": [
   {
@@ -171,11 +177,11 @@
    "fuente": "can-ext",
    "region": "Canarias",
    "url": "https://datos.canarias.es/catalogos/general/dataset/1364104c-b86c-4ab9-8ef5-12fdf399aa01/resource/d98c2617-db26-4d15-8ee4-3b2da1130bd0/download/establecimientos-extrahoteleros-sin-viviendas-vacacionales-inscritos-en-el-registro-general-turi.csv",
-   "filas": 2797,
+   "filas": 2798,
    "resultado": {
     "añadido (ubicación aproximada)": 300,
-    "añadido": 1417,
-    "ya estaba": 689,
+    "añadido": 1416,
+    "ya estaba": 691,
     "repetido en la fuente": 37,
     "excluido (VUT, camping...)": 319,
     "sin ubicación": 34,
@@ -183,7 +189,7 @@
    },
    "errores": [],
    "tipos": {
-    "Apartamento Extrahotelera": 1165,
+    "Apartamento Extrahotelera": 1166,
     "Casa Rural Extrahotelera": 810,
     "Villa Extrahotelera": 349,
     "Vivienda Turistica Extrahotelera": 319,
@@ -418,62 +424,17 @@
   {
    "fuente": "lapalma",
    "region": "Canarias",
-   "url": "https://www.opendatalapalma.es/datasets/5066d53b830746e5977e51c475b4cc6f_0.geojson",
-   "filas": 604,
+   "url": null,
+   "filas": 0,
    "resultado": {
-    "ya estaba": 276,
-    "repetido en la fuente": 4,
-    "añadido": 89,
-    "excluido (VUT, camping...)": 235
+    "conservado de la vez anterior": 89
    },
-   "errores": [],
-   "tipos": {
-    "Casa Rural Extrahotelera": 209,
-    "Apartamento Extrahotelera": 119,
-    "Pensión Hotelera": 17,
-    "Vivienda turística Extrahotelera": 16,
-    "Hotel Hotelera": 15,
-    "Casa Medio rural Extrahotelera": 4,
-    "Villa Extrahotelera": 3,
-    "Casa Emblemática Extrahotelera": 1,
-    "Hotel Emblemático Hotelera": 1
-   },
-   "columnas": [
-    "OBJECTID",
-    "ID",
-    "NOMBRE",
-    "MODALIDAD",
-    "TIPO",
-    "DIRECCION",
-    "MUNICIPIO",
-    "TELEFONO",
-    "UTM_X",
-    "UTM_Y",
-    "PLAZAS",
-    "SIGNATURA",
-    "OBSERVACIO",
-    "Estado",
-    "Est_LLav",
-    "_geom"
+   "errores": [
+    "https://www.opendatalapalma.es/datasets/5066d53b830746e5977e51c475b4cc6f_0.geojs empty"
    ],
-   "ejemplo": {
-    "OBJECTID": "1",
-    "ID": "1",
-    "NOMBRE": "Palma Romántica, La",
-    "MODALIDAD": "Hotelera",
-    "TIPO": "Hotel",
-    "DIRECCION": "Topo de Las Llanadas",
-    "MUNICIPIO": "Barlovento",
-    "TELEFONO": "922186221",
-    "UTM_X": "226214",
-    "UTM_Y": "3191506",
-    "PLAZAS": "77",
-    "SIGNATURA": "H-38/5/0026",
-    "OBSERVACIO": "H/***",
-    "Estado": "Tramitado",
-    "Est_LLav": "3",
-    "_geom": "[-1982104.75093313, 3353019.05087463]"
-   }
+   "tipos": {},
+   "columnas": [],
+   "ejemplo": {}
   },
   {
    "fuente": "eus-hot",
@@ -784,63 +745,186 @@
   {
    "fuente": "ext-hot",
    "region": "Extremadura",
-   "url": null,
-   "filas": 0,
+   "url": "https://www.juntaex.es/documents/77055/5801338/AlojamientosHoteleros.csv",
+   "filas": 417,
    "resultado": {
-    "conservado de la vez anterior": 190
+    "ya estaba": 219,
+    "añadido (ubicación aproximada)": 187,
+    "sin ubicación": 8,
+    "repetido en la fuente": 3
    },
-   "errores": [
-    "https://www.juntaex.es/documents/77055/5801338/AlojamientosHoteleros.csv ValueError('html/xml instead of data')"
+   "errores": [],
+   "tipos": {
+    "Hostal": 209,
+    "Hotel": 170,
+    "Pensión": 34,
+    "Hotel apartamento": 4
+   },
+   "columnas": [
+    "Provincia",
+    "Tipo recurso",
+    "Categoría",
+    "exp_fecapertura",
+    "Nombre establecimiento",
+    "Municipio",
+    "Dirección",
+    "C. Postal",
+    "Web",
+    "Total nº Habitaciones",
+    "Total nº Plazas",
+    "Nº camas Supletorias",
+    "Nº habitaciones Adaptadas"
    ],
-   "tipos": {},
-   "columnas": [],
-   "ejemplo": {}
+   "ejemplo": {
+    "Provincia": "Badajoz",
+    "Tipo recurso": "Hostal",
+    "Categoría": "1 Estrella",
+    "exp_fecapertura": "1991-01-29",
+    "Nombre establecimiento": "ACUEDUCTO GRAN RUTA",
+    "Municipio": "ACEDERA",
+    "Dirección": "CARRETERA N-430 K. 135",
+    "C. Postal": "6730",
+    "Web": "SÍ",
+    "Total nº Habitaciones": "12",
+    "Total nº Plazas": "16",
+    "Nº camas Supletorias": "0",
+    "Nº habitaciones Adaptadas": "0"
+   }
   },
   {
    "fuente": "ext-apt",
    "region": "Extremadura",
-   "url": null,
-   "filas": 0,
+   "url": "https://www.juntaex.es/documents/77055/5801338/AptosTuristicos.csv",
+   "filas": 818,
    "resultado": {
-    "conservado de la vez anterior": 673
+    "añadido (ubicación aproximada)": 673,
+    "ya estaba": 126,
+    "repetido en la fuente": 12,
+    "sin nombre": 1,
+    "sin ubicación": 6
    },
-   "errores": [
-    "https://www.juntaex.es/documents/77055/5801338/AptosTuristicos.csv ValueError('html/xml instead of data')"
+   "errores": [],
+   "tipos": {
+    "Apartamento turístico": 817
+   },
+   "columnas": [
+    "Provincia",
+    "Tipo recurso",
+    "Categoría",
+    "exp_fecapertura",
+    "Nombre establecimiento",
+    "Municipio",
+    "Dirección",
+    "C. Postal",
+    "Web",
+    "Unidades de Alojamiento",
+    "Total Nº Dormitorios",
+    "Total Nº Plazas",
+    "Plazas Convertibles"
    ],
-   "tipos": {},
-   "columnas": [],
-   "ejemplo": {}
+   "ejemplo": {
+    "Provincia": "Badajoz",
+    "Tipo recurso": "Apartamento turístico",
+    "Categoría": "Tercera",
+    "exp_fecapertura": "2019-05-24",
+    "Nombre establecimiento": "LOS EUCALIPTOS",
+    "Municipio": "ACEUCHAL",
+    "Dirección": "C/ ERMITA, S/N",
+    "C. Postal": "6207",
+    "Web": "NO",
+    "Unidades de Alojamiento": "1",
+    "Total Nº Dormitorios": "1",
+    "Total Nº Plazas": "2",
+    "Plazas Convertibles": "2"
+   }
   },
   {
    "fuente": "ext-rur",
    "region": "Extremadura",
-   "url": null,
-   "filas": 0,
+   "url": "https://www.juntaex.es/documents/77055/5801338/AlojamientosRurales.csv",
+   "filas": 1167,
    "resultado": {
-    "conservado de la vez anterior": 925
+    "añadido (ubicación aproximada)": 925,
+    "ya estaba": 180,
+    "repetido en la fuente": 18,
+    "sin ubicación": 44
    },
-   "errores": [
-    "https://www.juntaex.es/documents/77055/5801338/AlojamientosRurales.csv ValueError('html/xml instead of data')"
+   "errores": [],
+   "tipos": {
+    "Casa rural": 1081,
+    "Hotel rural": 86
+   },
+   "columnas": [
+    "Provincia",
+    "Tipo recurso",
+    "Categoría",
+    "exp_fecapertura",
+    "Nombre establecimiento",
+    "Municipio",
+    "Dirección",
+    "C. Postal",
+    "Web",
+    "Total nº Habitaciones",
+    "Total nº Plazas",
+    "Nº camas Supletorias",
+    "Nº habitaciones Adaptadas",
+    "APTOS - Unidades de Alojamiento"
    ],
-   "tipos": {},
-   "columnas": [],
-   "ejemplo": {}
+   "ejemplo": {
+    "Provincia": "Badajoz",
+    "Tipo recurso": "Casa rural",
+    "Categoría": "1 Estrella",
+    "exp_fecapertura": "2019-06-17",
+    "Nombre establecimiento": "LA CIGÜEÑA DE ACEDERA",
+    "Municipio": "ACEDERA",
+    "Dirección": "C/ BARRIONUEVO, 8",
+    "C. Postal": "6730",
+    "Web": "N0",
+    "Total nº Habitaciones": "6",
+    "Total nº Plazas": "12",
+    "Nº camas Supletorias": "0",
+    "Nº habitaciones Adaptadas": "0",
+    "APTOS - Unidades de Alojamiento": "0"
+   }
   },
   {
    "fuente": "ext-alb",
    "region": "Extremadura",
-   "url": null,
-   "filas": 0,
+   "url": "https://www.juntaex.es/documents/77055/5801338/Albergues.xlsx",
+   "filas": 56,
    "resultado": {
-    "conservado de la vez anterior": 24
+    "ya estaba": 31,
+    "añadido (ubicación aproximada)": 24,
+    "sin ubicación": 1
    },
-   "errores": [
-    "https://www.juntaex.es/documents/77055/5801338/Albergues.xlsx ValueError('html/xml instead of data')",
-    "https://www.juntaex.es/documents/77055/5801338/Albergues.csv ValueError('html/xml instead of data')"
+   "errores": [],
+   "tipos": {
+    "": 56
+   },
+   "columnas": [
+    "Provincia",
+    "exp_fecapertura",
+    "Nombre establecimiento",
+    "Municipio",
+    "Dirección",
+    "C. Postal",
+    "Web",
+    "Unidades de Alojamiento",
+    "Nº Habitaciones",
+    "Nº Plazas"
    ],
-   "tipos": {},
-   "columnas": [],
-   "ejemplo": {}
+   "ejemplo": {
+    "Provincia": "Badajoz",
+    "exp_fecapertura": "2022-08-03",
+    "Nombre establecimiento": "ALBERGUE ALANGE",
+    "Municipio": "ALANGE",
+    "Dirección": "C/ JARILLA, 97 A",
+    "C. Postal": "6840",
+    "Web": "No",
+    "Unidades de Alojamiento": "1",
+    "Nº Habitaciones": "6",
+    "Nº Plazas": "48"
+   }
   },
   {
    "fuente": "gva-hot",
@@ -933,8 +1017,8 @@
    "url": "https://dadesobertes.gva.es/dataset/981cda16-b6a5-428e-920a-729cb153f9b8/resource/6b31800d-f2e8-4e99-ad4d-913aa71ad1dc/download/lista-de-casas-rurales.csv",
    "filas": 1083,
    "resultado": {
-    "añadido (ubicación aproximada)": 840,
-    "ya estaba": 166,
+    "añadido (ubicación aproximada)": 839,
+    "ya estaba": 167,
     "sin ubicación": 68,
     "repetido en la fuente": 9
    },
@@ -1930,8 +2014,8 @@
    },
    "errores": [],
    "tipos": {
-    "CR Casa turismo rural 2": 1154,
-    "CR Apartamento turismo rural 2": 539,
+    "CR Casa turismo rural 2": 1153,
+    "CR Apartamento turismo rural 2": 540,
     "CR ..... 1": 331,
     "CR Casa turismo rural 1": 9,
     "CR 1 2": 9,
@@ -2238,8 +2322,8 @@
    "url": "https://datosabiertos.jcyl.es/web/jcyl/risp/es/turismo/albergues_turisticos/1284211830763.csv",
    "filas": 369,
    "resultado": {
-    "ya estaba": 147,
-    "añadido (ubicación aproximada)": 200,
+    "ya estaba": 148,
+    "añadido (ubicación aproximada)": 199,
     "sin ubicación": 20,
     "repetido en la fuente": 2
    },
@@ -2299,16 +2383,16 @@
    "fuente": "cyl-rur",
    "region": "Castilla y León",
    "url": "https://datosabiertos.jcyl.es/web/jcyl/risp/es/turismo/turismo_rural/1284211842462.csv",
-   "filas": 4136,
+   "filas": 4137,
    "resultado": {
-    "añadido (ubicación aproximada)": 2858,
+    "añadido (ubicación aproximada)": 2859,
     "ya estaba": 883,
     "sin ubicación": 372,
     "repetido en la fuente": 23
    },
    "errores": [],
    "tipos": {
-    "Casa Rural": 1899,
+    "Casa Rural": 1900,
     "Casa Rural de Alquiler": 1475,
     "Hotel Rural": 539,
     "Posada": 123,
@@ -2654,31 +2738,25 @@
    "fuente": "and",
    "region": "Andalucía",
    "url": "https://datos.juntadeandalucia.es/api/v0/openrta/all?format=csv",
-   "filas": 179299,
+   "filas": 179281,
    "resultado": {
-    "ya estaba": 1700,
-    "añadido": 1398,
-    "excluido (VUT, camping...)": 36790,
-    "repetido en la fuente": 16,
-    "sin nombre": 139393,
+    "ya estaba": 1463,
+    "añadido": 1126,
+    "excluido (VUT, camping...)": 27696,
+    "repetido en la fuente": 8,
+    "sin nombre": 148986,
     "añadido (ubicación aproximada)": 2
    },
    "errores": [],
    "tipos": {
-    "Completa": 26537,
-    "": 8315,
-    "Hotel": 1498,
-    "Por habitaciones": 739,
-    "Hostal": 712,
-    "Pensión": 681,
-    "Edificio/Complejo": 675,
-    "Conjunto": 429,
-    "Albergue": 122,
-    "Hotel-Apartamento": 100,
-    "Mayorista-Minorista": 34,
-    "Camping": 30,
-    "Área pernocta autocaravanas": 29,
-    "Minorista": 5
+    "Completa": 23334,
+    "": 3658,
+    "Hotel": 1261,
+    "Por habitaciones": 704,
+    "Pensión": 644,
+    "Hostal": 562,
+    "Hotel-Apartamento": 80,
+    "Albergue": 52
    },
    "columnas": [
     "active_tourism_activities",
@@ -2756,10 +2834,31 @@
    "url": "https://intranet.caib.es/opendatacataleg/files/dataset/allotjaments_turistics_mallorca/allotjaments_turistics_mallorca.geojson",
    "filas": 1875,
    "resultado": {
-    "sin nombre": 1875
+    "ya estaba": 990,
+    "añadido (ubicación aproximada)": 298,
+    "añadido": 517,
+    "repetido en la fuente": 45,
+    "sin ubicación": 2,
+    "de baja": 22,
+    "excluido (VUT, camping...)": 1
    },
    "errores": [],
-   "tipos": {},
+   "tipos": {
+    "Hotel": 710,
+    "Agroturisme": 301,
+    "Apartaments turístics": 293,
+    "Hotel apartament": 197,
+    "Turisme d´interior": 187,
+    "Hostal residència": 54,
+    "Hostal": 43,
+    "Hotel rural": 38,
+    "Casa d´hostes": 9,
+    "Alberg": 8,
+    "Fonda": 7,
+    "Hostatgeria": 4,
+    "Camping": 1,
+    "Pensió": 1
+   },
    "columnas": [
     "Signatura",
     "Denominació comercial",
@@ -2807,10 +2906,22 @@
    "url": "https://intranet.caib.es/opendatacataleg/files/dataset/allotjaments_turistics_menorca/allotjaments_turistics_menorca.geojson",
    "filas": 443,
    "resultado": {
-    "sin nombre": 443
+    "ya estaba": 153,
+    "añadido": 279,
+    "excluido (VUT, camping...)": 2,
+    "repetido en la fuente": 9
    },
    "errores": [],
-   "tipos": {},
+   "tipos": {
+    "APARTAMENT TURÍSTIC": 187,
+    "HOTEL": 125,
+    "TURISME D´INTERIOR": 73,
+    "AGROTURISME": 42,
+    "HOTEL RURAL": 7,
+    "O.C. MEDI RURAL": 6,
+    "CÀMPING": 2,
+    "HOSTATGERIA": 1
+   },
    "columnas": [
     "nom",
     "tipus",
@@ -2896,8 +3007,8 @@
    "url": "https://datos.vigo.org/data/turismo/poi-hoteles-es.csv",
    "filas": 42,
    "resultado": {
-    "añadido": 18,
-    "ya estaba": 24
+    "añadido": 17,
+    "ya estaba": 25
    },
    "errores": [],
    "tipos": {
@@ -2947,27 +3058,27 @@
    "fuente": "mad",
    "region": "Madrid",
    "url": "https://datos.comunidad.madrid/dataset/ef437c50-5b26-4843-92c3-d8eef5507fac/resource/260e80ac-2062-41f6-9f96-4902675b1078/download/alojamientos_turisticos.csv",
-   "filas": 8172,
+   "filas": 8091,
    "resultado": {
-    "ya estaba": 1127,
+    "ya estaba": 1128,
     "añadido (ubicación aproximada)": 1133,
-    "repetido en la fuente": 180,
-    "sin nombre": 2292,
+    "repetido en la fuente": 181,
+    "sin nombre": 2298,
     "sin ubicación": 25,
-    "excluido (VUT, camping...)": 3415
+    "excluido (VUT, camping...)": 3326
    },
    "errores": [],
    "tipos": {
     "HOTEL": 522,
     "HOSTAL": 469,
-    "CASA HUESPEDES": 451,
-    "APART-TURISTICO": 293,
+    "CASA HUESPEDES": 453,
+    "APART-TURISTICO": 292,
     "PENSION": 252,
     "CASA RURAL": 154,
     "APARTAMENTO RURAL": 125,
     "HOSTERIAS": 83,
     "HOTEL RURAL": 64,
-    "HOTEL-APART.": 52,
+    "HOTEL-APART.": 53,
     "CAMPING": 20
    },
    "columnas": [
@@ -3068,8 +3179,8 @@
    "url": "https://opendata.gijon.es/descargar.php?id=736&tipo=CSV",
    "filas": 26,
    "resultado": {
-    "ya estaba": 11,
-    "añadido (ubicación aproximada)": 7,
+    "ya estaba": 12,
+    "añadido (ubicación aproximada)": 6,
     "sin ubicación": 6,
     "añadido": 1,
     "repetido en la fuente": 1
@@ -3137,6 +3248,18 @@
     "provincia": "Asturias",
     "telefono": "985 14 18 24"
    }
+  },
+  {
+   "fuente": "overture",
+   "region": "España",
+   "url": "/tmp/overture-es.json",
+   "filas": 42386,
+   "resultado": {
+    "añadido": 18418,
+    "ya estaba": 20544,
+    "repetido en la fuente": 3424
+   },
+   "errores": []
   }
  ]
 }
