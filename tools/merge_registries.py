@@ -63,7 +63,7 @@ SOURCES = [
  ("nav-rur", "na", "S", ["https://datosabiertos.navarra.es/datastore/dump/74e164d1-a0a4-485f-993c-15befc3b04b7?format=csv&bom=True"], {}),
  ("and", "an", "H", ["https://datos.juntadeandalucia.es/api/v0/openrta/all?format=csv", "https://datos.juntadeandalucia.es/api/v0/openrta/all?format=json"],
    # the Andalusian register mixes everything: "Completa"/"Por habitaciones" are tourist flats (VFT), left out on purpose
-   {"utm": 30, "keep": r"hotel|hostal|pension|albergue|apartamento|apartahotel|casa rural|casas rurales"}),
+   {"utm": 30, "keep": r"hotel|hostal|pension|albergue|apartamento|apartahotel|casa rural|casas rurales|edificio/complejo|^conjunto$"}),
  ("bal-mal", "ib", "H", ["https://intranet.caib.es/opendatacataleg/files/dataset/allotjaments_turistics_mallorca/allotjaments_turistics_mallorca.geojson",
                          "https://intranet.caib.es/opendatacataleg/files/dataset/allotjaments_turistics_mallorca/allotjaments_turistics_mallorca.csv"], {"utm": 31}),
  ("bal-men", "ib", "H", ["https://intranet.caib.es/opendatacataleg/files/dataset/allotjaments_turistics_menorca/allotjaments_turistics_menorca.geojson",
@@ -174,12 +174,12 @@ def strip(s): return "".join(c for c in unicodedata.normalize("NFD", str(s or ""
 def colkey(c): return re.sub(r"[^a-z0-9]+", "_", strip(c)).strip("_")
 def val(r): return {colkey(k): ("" if v is None else str(v).strip()) for k, v in r.items() if k is not None}
 
-NAME = ["retol", "nombre_alojamiento", "nombre_de_la_vivienda", "establecimiento_nombre_comercial", "nombre_comercial", "nombre_establecimiento", "denominacion", "documentname",
+NAME = ["retol", "denominacio_comercial", "nom", "nombre_alojamiento", "nombre_de_la_vivienda", "establecimiento_nombre_comercial", "nombre_comercial", "nombre_establecimiento", "denominacion", "documentname",
         "nombre", "name", "etiqueta", "title", "titulo", "nome", "nome_comercial", "rotulo", "denominacion_comercial"]
-TYPE = ["tipus_establiment", "object_type", "group", "alojamiento_tipo", "actividad_sigla", "tipo_vivienda", "tipo_establecimiento_categoria", "grup", "modalitat", "establecimiento_tipologia", "establecimiento_modalidad", "nom_tipo", "tipo_recurso",
+TYPE = ["tipus_establiment", "tipus", "object_type", "group", "alojamiento_tipo", "actividad_sigla", "tipo_vivienda", "tipo_establecimiento_categoria", "grup", "modalitat", "establecimiento_tipologia", "establecimiento_modalidad", "nom_tipo", "tipo_recurso",
         "tipo_establecimiento", "tipologia", "tipo", "modalidad", "grupo", "lodgingtype", "actividad_tipo", "subcategoria", "clase", "categoria_establecimiento"]
 CITY = ["municipi", "localidad_establecimiento", "direccion_municipio_nombre", "municipio_nombre", "nom_municipio", "municipio", "municipality", "concello", "localidad", "localitat", "poblacion", "locality", "municipalities"]
-ADDR = ["direccion_establecimiento", "establishment_address", "adreca_establiment", "adreca", "direccion", "domicilio", "address", "direccion_completa", "enderezo", "adreca"]
+ADDR = ["direccion_establecimiento", "direccio", "domicili", "establishment_address", "adreca_establiment", "adreca", "direccion", "domicilio", "address", "direccion_completa", "enderezo", "adreca"]
 PC = ["codi_postal", "postal_code", "codigo_postal_establecimiento", "cdpostal", "direccion_codigo_postal", "codigo_postal", "cod_postal", "c_postal", "cp", "c_p", "postalcode", "postcode", "codpostal"]
 CAT = ["categoria", "categories", "category", "nom_categor", "clasificacion", "establecimiento_clasificacion", "categoria_establecimiento"]
 STAT = ["estat", "estado", "situacion", "estado_actual"]
@@ -202,7 +202,7 @@ def classify(typ, name, cat, default):
     if re.search(r"colegio mayor|residencia universitari|residencia de estudiantes|residencia juvenil", t) or (re.fullmatch(r"\s*residencias?\s*", t)): return "R"
     if re.search(r"hostal|pension|pensio|fonda|casa de huesped|hospedaje|albergue|alberg|aterpe|rural|agroturism|casa de aldea|posada|hosteria|hospederia|\bhs\b|\bhr\b|\bp\b|\bcr\b|\btr\b|\bal\b|turismo de interior|landa|masia|masoveria|fogar|casa de turismo", t):
         return "H" if re.search(r"hotel rural|hotel", t) and not re.search(r"hostal", t) else "S"
-    if re.search(r"apartament|apartamento|ap\b|\bat\b|villa|bungalow|extrahotel|estudio", t): return "A"
+    if re.search(r"edificio/complejo|\bconjunto\b|apartament|apartamento|ap\b|\bat\b|villa|bungalow|extrahotel|estudio", t): return "A"
     if re.search(r"hotel|parador|hotel-|^h$|\bh\b|establiments? hotelers?|hotelera|balneario", t): return "H"
     return default
 
@@ -313,6 +313,83 @@ def geocode(rows, budget=2700):
     json.dump(cache, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
     print("geocoder: %d preguntas, %d fallos, %d con calle exacta de %d aproximados, %.0fs" % (asked[0], fails[0], better, len(rows), time.time() - t0))
 
+# ---------- Overture Maps Places ----------
+PROV2 = {'01':'pv','20':'pv','48':'pv','02':'cm','13':'cm','16':'cm','19':'cm','45':'cm','03':'cv','12':'cv','46':'cv','04':'an','11':'an','14':'an','18':'an','21':'an','23':'an','29':'an','41':'an',
+ '05':'cy','09':'cy','24':'cy','34':'cy','37':'cy','40':'cy','42':'cy','47':'cy','49':'cy','06':'ex','10':'ex','07':'ib','08':'cl','17':'cl','25':'cl','43':'cl','15':'ga','27':'ga','32':'ga','36':'ga',
+ '22':'ar','44':'ar','50':'ar','26':'ri','28':'md','30':'mu','31':'na','33':'as','35':'cn','38':'cn','39':'cb','51':'ce','52':'ml'}
+NA.update({"ri": "La Rioja", "cb": "Cantabria", "ce": "Ceuta", "ml": "Melilla"})
+# categories that are a hotel, hostal, aparthotel, rural house... ; holiday homes and campings only when the name says it is a proper establishment
+OV_OK = {"hotel": "H", "resort": "H", "beach_resort": "H", "inn": "H", "motel": "M", "lodge": "H", "bed_and_breakfast": "S", "guest_house": "S", "hostel": "S",
+         "country_house": "S", "cottage": "S", "service_apartment": "A", "self_catering_accommodation": "A", "lodging": "H", "cabin": "S", "holiday_rental_home": "S"}
+OV_STRICT = {"lodging", "cottage", "cabin", "holiday_rental_home", "self_catering_accommodation"}
+OV_NAMEOK = re.compile(r"hotel|hostal|hostel|albergue|alberg|pensi[oó]n|posada|fonda|hospeder|parador|rural|agroturism|aparta?\s*-?hotel|apartamentos|apartaments|turismo de interior|casa de aldea|motel|residencia|\binn\b|resort|balneario|b&b|bed (and|&) breakfast|guest ?house|casa de hu[eé]spedes|\blodge\b|suites|\brooms\b|habitaciones|hosteria|hostatgeria|masia|mas\b|aloxamento|pousada|venta\b", re.I)
+OV_STRONG = {"hotel", "hostel", "inn", "motel", "guest_house", "bed_and_breakfast"}
+OV_JUNK = re.compile(r"^parking|aparcamiento|asociacion|federacion|agencia|inmobiliaria|gestion|consult|oficina|grupo |holding|camping|autocaravan|piscina|gimnasio|supermercado|comunidad (de )?propietarios|urbanizacion|sala de fiestas|discoteca|vacacional|holiday|vacation|\bcalle\b|\bc/|avda|avenida|\bcarrer\b|\brua\b|[0-9]+\s*[ºª]|\b[a-z]?[0-9]+[- ][0-9]+|\b(s\.?l\.?u?|s\.?a\.?|s\.?c\.?|c\.?b\.?)$", re.I)
+OV_RENTAL = re.compile(r"\bpiso\b|\batico\b|\bstudios?\b|\bestudios?\b|\bloft\b|\bflats?\b|townhouse|\bvilla\b|chalet|\bapartamento\b|\bapartment\b|\bhome\b|\bhouse\b|\bcasa\b")
+OV_REAL = re.compile(r"hotel|hostal|pension|albergue|hostel|parador|posada|rural|fonda|hospederia|aparta?hotel|guest ?house")
+OV_FOREIGN = re.compile(r"[^\x00-ɏ‘-‟´´·&]")   # Cyrillic, Arabic, Chinese... = a name copied from somewhere else
+
+def _rings():
+    try: return [(x["c"], list(zip(x["r"][0::2], x["r"][1::2]))) for x in json.load(open("spain.json"))]
+    except Exception: return []
+def _inside(lon, lat, ring):
+    ins = False; j = len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i]; xj, yj = ring[j]
+        if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / ((yj - yi) or 1e-12) + xi: ins = not ins
+        j = i
+    return ins
+
+def load_overture(path, rows):
+    """Lodgings from tools/overture.py -> catalogue rows (id 'xov:...'), or None when the download failed."""
+    if not os.path.exists(path): return None
+    try: ov = json.load(open(path, encoding="utf-8"))
+    except Exception: return None
+    if len(ov) < 1000: return None
+    rings = _rings()
+    known = defaultdict(list)
+    for r in rows:
+        if r[6] is not None and r[5]: known[(int(r[6] * 10), int(r[7] * 10))].append(r)
+    def near(lat, lon):
+        gx, gy = int(lat * 10), int(lon * 10); best, bd = None, 9e9
+        for dx in (-1, 0, 1, -2, 2):
+            for dy in (-1, 0, 1, -2, 2):
+                for r in known.get((gx + dx, gy + dy), []):
+                    d = (r[6] - lat) ** 2 + (r[7] - lon) ** 2
+                    if d < bd: bd, best = d, r
+        return best
+    out = []
+    for oid, name, basic, prim, hier, conf, status, lat, lon, loc, pc, free, region, srcs in ov:
+        name = nice(name or "")
+        if len(name) < 3 or status == "permanently_closed" or prim not in OV_OK: continue
+        if OV_JUNK.search(strip(name)) or OV_FOREIGN.search(name): continue
+        if OV_RENTAL.search(strip(name)) and not OV_REAL.search(strip(name)): continue      # a single flat or house to rent
+        kw = OV_NAMEOK.search(strip(name))
+        if not kw and not (prim in OV_STRONG and conf >= 0.95 and len(set(srcs) - {"Overture"}) >= 2): continue   # no lodging word in the name: only if two sources agree
+        if re.search(r"restaurante|cafeteria|^bar\b", strip(name)) and not re.search(r"hotel|hostal|pension|fonda|posada|albergue|habitaciones|rooms", strip(name)): continue
+        if conf < (0.5 if prim in OV_STRICT else 0.4): continue
+        if lat is None or not in_spain(lat, lon): continue
+        cs = [c for c, ring in rings if _inside(lon, lat, ring)]
+        if cs and "es" not in cs: continue                      # Portugal, France, Andorra, Morocco...
+        nb = near(lat, lon)
+        dnb = ((nb[6] - lat) ** 2 + ((nb[7] - lon) * 0.78) ** 2) ** .5 * 111 if nb else 999
+        if not cs and dnb > 5: continue                         # off the coarse outline and nothing Spanish nearby
+        pcm = re.match(r"\s*(\d{5})\b", pc or "")
+        reg = (nb[5] if dnb < 15 else None) or (NA.get(PROV2.get(pcm.group(1)[:2])) if pcm else None)
+        if not reg: continue
+        ty = OV_OK[prim]
+        n = strip(name)
+        if re.search(r"aparta?\s*-?hotel|apartahotel|hotel apartament", n): ty = "P"
+        elif re.search(r"\bmotel", n): ty = "M"
+        elif re.search(r"hostal|pension|albergue|alberg|hostel|fonda|casa rural|casas rurales|agroturism|casa de aldea|posada|b&b|bed and breakfast|guest ?house|habitaciones|rooms|masia|\bmas\b", n) and not re.search(r"\bhotel\b", n): ty = "S"
+        elif re.search(r"apartamentos|apartaments|apartments", n): ty = "A"
+        elif re.search(r"\bhotel\b|parador|balneario", n): ty = "H"
+        city = fix_city(loc or "")
+        city = re.sub(r"(?<=\s)(De|Del|La|Las|Los|El|Y|En|D'|L')(?=\s)", lambda m: m.group(1).lower(), city)
+        if not city and nb: city = nb[4]
+        out.append(["xov:" + oid.replace("-", "")[:12], name, ty, nice(free or ""), city, reg, lat, lon, ""])
+    return out
+
 # ---------- main ----------
 def main(path):
     rows = json.load(open(path))
@@ -400,6 +477,25 @@ def main(path):
                        "tipos": dict(types.most_common(25)), "columnas": list(raw_rows[0].keys())[:40] if raw_rows else [],
                        "ejemplo": {str(k): str(x)[:60] for k, x in list(raw_rows[0].items())[:25]} if raw_rows else {}})
         print("%-13s %-14s filas=%-6d %s %s" % (code, NA[reg], len(raw_rows), dict(st), ("ERR " + " | ".join(errs)) if not raw_rows else ""))
+
+    # ---------- Overture Maps Places (free, CDLA-Permissive-2.0): fills what neither OpenStreetMap nor the registries have ----------
+    ov_path = os.environ.get("OVERTURE", "/tmp/overture-es.json")
+    ov = load_overture(ov_path, rows)
+    st = Counter(); seen = set()
+    if ov is None:
+        for r in prev:
+            if str(r[0]).startswith("xov:"):
+                rows.append(r); index(r); added_all.append(r); st["conservado de la vez anterior"] += 1
+        ov = []
+    for r in ov:
+        nk = nkey(r[1]) or strip(r[1])
+        k2 = (nk, strip(r[4]))
+        if k2 in seen: st["repetido en la fuente"] += 1; continue
+        seen.add(k2)
+        if dup(nk, r[6], r[7], r[4], True): st["ya estaba"] += 1; continue
+        rows.append(r); index(r); added_all.append(r); st["añadido"] += 1
+    report.append({"fuente": "overture", "region": "España", "url": ov_path, "filas": len(ov), "resultado": dict(st), "errores": []})
+    print("%-13s %-14s filas=%-6d %s" % ("overture", "España", len(ov), dict(st)))
     geocode([r for r in added_all if len(r) > 9 and r[3]])
     # stable ids: avoid collisions
     ids = Counter(r[0] for r in rows)

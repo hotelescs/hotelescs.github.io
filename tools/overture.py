@@ -8,17 +8,17 @@ import duckdb
 
 def latest():
     try:
-        js = json.loads(urllib.request.urlopen("https://stac.overturemaps.org/catalog.json", timeout=60).read())
-        rel = sorted(l["href"].split("/")[1] for l in js["links"] if l.get("rel") == "child" and l["href"].startswith("./20"))
-        return rel[-1]
+        import re
+        txt = urllib.request.urlopen("https://stac.overturemaps.org/catalog.json", timeout=60).read().decode()
+        return sorted(set(re.findall(r"20\d\d-\d\d-\d\d\.\d+", txt)))[-1]
     except Exception as e:
         print("stac", e); return None
 
 def main(out, rel=None):
-    rel = rel or latest() or "2026-11-18.0"
-    print("release", rel)
     con = duckdb.connect()
     con.execute("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
+    rel = rel or latest() or "2026-11-18.0"
+    print("release", rel)
     q = f"""
     SELECT id, names.primary, basic_category, taxonomy.primary, taxonomy.hierarchy, confidence, operating_status,
            (bbox.ymin + bbox.ymax) / 2, (bbox.xmin + bbox.xmax) / 2,
