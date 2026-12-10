@@ -1,5 +1,5 @@
 // HotelesCS: funciona sin cobertura con lo último que se cargó. Siempre intenta la red primero para tener la versión nueva.
-const C = "hotelescs-v4";
+const C = "hotelescs-v5";
 self.addEventListener("install", e => { self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
