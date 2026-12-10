@@ -540,12 +540,16 @@ const TYPEMAP={H:"Hotel",A:"Apartamento",S:"Hostal",M:"Motel",P:"Aparthotel",R:"
 let CAT=null,catP=null;
 function loadCat(){
   if(catP) return catP;
-  const get=u=>fetch(u).then(r=>r.ok?r.json():[]).catch(()=>[]);
-  get("provincias.json").then(p=>{PROV=p&&!Array.isArray(p)?p:{}; rerender()});
-  catP=Promise.all([get("hotels-es.json"),get("hotels-extra.json")]).then(([a,b])=>{a=(b||[]).concat(a||[]);
+  // the catalogue is big: if the phone loses signal while downloading it, try again instead of staying empty
+  const get=(u,tries)=>fetch(u,tries<2?{cache:"reload"}:undefined).then(r=>{if(!r.ok) throw 0; return r.json()})
+    .catch(()=>tries>0?new Promise(ok=>setTimeout(ok,1500)).then(()=>get(u,tries-1)):null);
+  get("provincias.json",2).then(p=>{if(p&&!Array.isArray(p)){PROV=p; rerender()}});
+  catP=Promise.all([get("hotels-es.json",2),get("hotels-extra.json",1)]).then(([a,b])=>{
+    if(!Array.isArray(a)||!a.length){ CAT=[]; S.catErr=true; catP=null; rerender(); return CAT }   // next search tries again
+    S.catErr=false; a=(Array.isArray(b)?b:[]).concat(a);
     CAT=a.map(x=>({id:"osm-"+x[0],osm:x[0],name:x[1],type:TYPEMAP[x[2]]||"Hotel",address:x[3],city:x[4],region:x[5],lat:x[6],lon:x[7],stars:x[8],approx:x[9]===1,catalog:true,k:norm(x[1]),kc:norm(x[4]+" "+x[5])}));
     const n=document.getElementById("catCount"); if(n) n.textContent=CAT.length.toLocaleString("es-ES");
-    rerender(); return CAT}).catch(()=>{CAT=[];return CAT});
+    rerender(); (window.requestIdleCallback||setTimeout)(()=>sIndex()); return CAT}).catch(()=>{CAT=[];S.catErr=true;catP=null;return CAT});
   return catP;
 }
 /* live search in OpenStreetMap (Photon) for places not yet in the downloaded catalogue */
@@ -588,38 +592,161 @@ function liveSearch(raw){
     }catch(e){}
   },450);
 }
-/* "Tauste" -> where is that town? From the catalogue's own towns first, then from the live OSM search */
+/*SEARCH-START*/
+/* forgiving search, like Booking: accents, capitals, punctuation and word order don't matter,
+   words can be half-typed ("barce"), small typos are fine ("zaragzoa"), "de", "la", "hotel"... are optional */
+const fold=s=>norm(s).replace(/[^a-z0-9]+/g," ").trim();
+const STOPW=new Set("de del la las el los l d i y e en al a o les els lo da do das dos s cerca junto barato baratos barata baratas economico economicos bueno buenos".split(" "));
+const GENW=new Set("hotel hoteles hotels hostal hostales hostel apartamento apartamentos apartments apartment apartahotel aparthotel apart pension alojamiento alojamientos hospedaje motel".split(" "));
+// other names people use for the same town (old Spanish forms, short forms)
+const ALIAS={lerida:"lleida",gerona:"girona",orense:"ourense","la coruna":"a coruna",coruna:"a coruna",corunya:"a coruna",
+  "san sebastian":"donostia","donosti":"donostia",vitoria:"vitoria gasteiz",gasteiz:"vitoria gasteiz",bilbo:"bilbao",iruna:"pamplona",
+  alicante:"alacant",castellon:"castello de la plana",castello:"castello de la plana",elche:"elx",jativa:"xativa",
+  mahon:"mao",ibiza:"eivissa","las palmas":"las palmas de gran canaria","palma de mallorca":"palma",
+  tarrasa:"terrassa",hospitalet:"l hospitalet de llobregat","hospitalet de llobregat":"l hospitalet de llobregat",
+  xixon:"gijon",uvieu:"oviedo",santiago:"santiago de compostela",tenerife:"santa cruz de tenerife",
+  "san cugat":"sant cugat del valles","sant cugat":"sant cugat del valles",sanxenjo:"sanxenxo",villajoyosa:"la vila joiosa",javea:"xabia",alcoy:"alcoi",penyiscola:"peniscola",benicasim:"benicassim"};
+const qToks=q=>{ const all=fold(q).split(" ").filter(t=>t&&!STOPW.has(t)); const req=all.filter(t=>!GENW.has(t));
+  return req.length?{req,opt:all.filter(t=>GENW.has(t))}:{req:all,opt:[]} };
+const tolOf=t=>t.length>=8?2:t.length>=4?1:0;
+// edit distance with swapped letters counting as one ("zaragzoa"), gives up past max
+function osa(a,b,max){ const la=a.length,lb=b.length; if(Math.abs(la-lb)>max) return max+1;
+  let pp=null,p=new Array(lb+1); for(let j=0;j<=lb;j++) p[j]=j;
+  for(let i=1;i<=la;i++){ const c=new Array(lb+1); c[0]=i; let lo=i;
+    for(let j=1;j<=lb;j++){ let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]&&pp[j-2]+1<v) v=pp[j-2]+1; c[j]=v; if(v<lo) lo=v }
+    if(lo>max) return max+1; pp=p; p=c }
+  return p[lb] }
+const near1=(t,w)=>w[0]===t[0]||w[1]===t[1]||(w[0]===t[1]&&w[1]===t[0]);
+// one word of the query against one word of a text: 3 exact, 2 start of the word, 1 typo
+function wordScore(t,w){ if(w===t) return 3; if(t.length>=2&&w.startsWith(t)) return 2;
+  const tol=tolOf(t); if(!tol||!near1(t,w)) return 0;
+  if(osa(t,w,tol)<=tol) return 1; if(t.length>=5&&w.length>t.length&&osa(t,w.slice(0,t.length),1)<=1) return 1; return 0 }
+// does a short text (a team hotel: name, town, area) match every word of the query?
+function textMatch(q,text){ const {req}=qToks(q); if(!req.length) return true; const ws=fold(text).split(" ");
+  return req.every(t=>ws.some(w=>wordScore(t,w)>0)) }
+/* word index of the catalogue: built once, the first time somebody searches */
+let SIX=null;
+function sIndex(){
+  if(!CAT) return null;
+  if(SIX&&(SIX.prov!==PROV||SIX.n>CAT.length)) SIX=null;
+  if(!SIX) SIX={prov:PROV,n:0,post:new Map(),voc:null,memo:new Map()};
+  if(SIX.n<CAT.length){ const P=SIX.post;
+    const add=(w,k)=>{ let a=P.get(w); if(!a){a=[];P.set(w,a);SIX.voc=null} if(a[a.length-1]!==k) a.push(k) };
+    for(let i=SIX.n;i<CAT.length;i++){ const c=CAT[i];
+      for(const w of fold(c.name).split(" ")) if(w) add(w,i*4);
+      for(const w of fold(c.city).split(" ")) if(w) add(w,i*4+1);
+      for(const w of fold(provOf(c.city,c.region)+" "+c.region).split(" ")) if(w) add(w,i*4+2); }
+    SIX.n=CAT.length; SIX.memo.clear(); }
+  if(!SIX.voc) SIX.voc=[...SIX.post.keys()].sort();
+  return SIX;
+}
+// every lodging that has a word like t: item -> score (name > town > province or region; both name and town is best)
+function tokHits(t){
+  const I=SIX; let r=I.memo.get(t); if(r) return r;
+  const m=new Map(), nm=new Set(), tm=new Set();
+  const put=(w,s)=>{ for(const k of I.post.get(w)){ const i=k>>2, f=k&3, v=s+(f===0?0.5:f===2?-1:0); if(!(m.get(i)>=v)) m.set(i,v); if(f===0) nm.add(i); else if(f===1) tm.add(i) } };
+  if(I.post.has(t)) put(t,3);
+  if(t.length>=2){ let lo=0,hi=I.voc.length; while(lo<hi){const mid=(lo+hi)>>1; if(I.voc[mid]<t) lo=mid+1; else hi=mid}
+    for(let j=lo;j<I.voc.length&&I.voc[j].startsWith(t);j++) if(I.voc[j]!==t) put(I.voc[j],2); }
+  const tol=tolOf(t);
+  if(tol) for(const w of I.voc){ if(w.startsWith(t)||!near1(t,w)) continue;
+    if((Math.abs(w.length-t.length)<=tol&&osa(t,w,tol)<=tol)||(t.length>=5&&w.length>t.length&&osa(t,w.slice(0,t.length),1)<=1)) put(w,1); }
+  for(const i of nm) if(tm.has(i)) m.set(i,m.get(i)+0.5);
+  r={m,nm}; if(I.memo.size>400) I.memo.clear(); I.memo.set(t,r); return r;
+}
+// catalogue lodgings for a query, best first: [{c, s: score, nh: words found in the name}]
+function catRank(q,exclude){
+  const I=sIndex(); if(!I) return [];
+  const {req,opt}=qToks(q); if(!req.length||fold(q).length<3) return [];
+  const H=req.map(tokHits), O=opt.map(tokHits);
+  const score=(i,allowMiss)=>{ let s=0,nh=0,miss=0;
+    for(const h of H){ const v=h.m.get(i); if(v==null){ if(++miss>allowMiss) return null } else { s+=v; if(h.nm.has(i)) nh++ } }
+    for(const h of O) if(h.nm.has(i)) s+=0.5;
+    const c=CAT[i]; if(opt.length&&GENW.has(fold(c.type))&&opt.includes(fold(c.type))) s+=0.5;
+    return {c,s:s-miss*3,nh} };
+  const run=allowMiss=>{ const out=[]; const order=[...H].sort((a,b)=>a.m.size-b.m.size);
+    const cand=allowMiss?new Set(H.flatMap(h=>[...h.m.keys()])):order[0].m.keys();
+    for(const i of cand){ const c=CAT[i]; if(exclude&&exclude.has(c.osm)) continue; const r=score(i,allowMiss); if(r) out.push(r) }
+    return out };
+  let out=run(0);
+  if(!out.length&&req.length>=3) out=run(1);   // one word that doesn't fit ("hotel pepe centro madrid") doesn't empty the list
+  out.sort((a,b)=>b.s-a.s||b.nh-a.nh||a.c.name.length-b.c.name.length);
+  return out;
+}
+/* towns: the catalogue's own towns, with other spellings ("Alicante" for "Alacant", "Hospitalet" for "L'Hospitalet de Llobregat") */
 const PLACE={}; let CITYIX=null;
+function townIx(){
+  if(CITYIX&&CITYIX.n===CAT.length) return CITYIX;
+  const ok=c=>c.lat!=null&&c.city&&!/diseminad|^\*/i.test(c.city);
+  const cnt=new Map(); for(const c of CAT) if(ok(c)){ const k=fold(c.city); cnt.set(k,(cnt.get(k)||0)+1) }
+  // "Alacant / Alicante", "Alicante/Alacant", "Alacant" and "Alicante" are one town: the spelling with most lodgings names it
+  const canon=new Map();
+  for(const k of cnt.keys()){ let best=k,bc=cnt.get(k);
+    for(const a of [ALIAS[k]].filter(Boolean)) if((cnt.get(a)||0)>bc){best=a;bc=cnt.get(a)}
+    canon.set(k,best) }
+  for(const c of CAT){ if(!ok(c)||!/[\/;]|\s-\s/.test(c.city)) continue; const k=fold(c.city); let best=canon.get(k),bc=cnt.get(best)||0;
+    for(const part of c.city.split(/\s*[\/;]\s*|\s+-\s+/)){ const f=fold(part), a=canon.get(f)||f; if((cnt.get(a)||0)>bc){best=a;bc=cnt.get(a)} } canon.set(k,best) }
+  const m=new Map(), alt=new Map();
+  CAT.forEach((c,i)=>{ if(!ok(c)) return; const raw=fold(c.city); if(raw.length<2) return; const k=canon.get(raw)||raw;
+    let e=m.get(k); if(!e){e={name:c.city,region:c.region,la:[],lo:[],ix:[],nm:new Map()};m.set(k,e)}
+    e.la.push(+c.lat); e.lo.push(+c.lon); e.ix.push(i); const n=(e.nm.get(c.city)||0)+1; e.nm.set(c.city,n); if(n>(e.nm.get(e.name)||0)) e.name=c.city;
+    if(raw!==k) alt.set(raw,k) });
+  for(const [a,k] of alt) alt.set(a,m.get(k));
+  const addAlt=(a,e)=>{ if(a.length<3||m.has(a)||STOPW.has(a)||GENW.has(a)) return; const o=alt.get(a); if(!o||o.la.length<e.la.length) alt.set(a,e) };
+  for(const [k,e] of m){
+    const s=k.replace(/^(l|la|el|els|les|a|o|as|os|los|las|es|sa|ses) /,""); if(s!==k) addAlt(s,e);   // "hospitalet de llobregat"
+    for(const nm of e.nm.keys()) for(const part of nm.split(/\s*[\/;]\s*|\s+-\s+/)) addAlt(fold(part),e);   // "Vitoria-Gasteiz" -> "gasteiz"
+  }
+  for(const [a,k] of Object.entries(ALIAS)){ const e=m.get(k)||alt.get(k); if(e&&!m.has(a)) alt.set(a,e) }
+  return CITYIX={m,alt,n:CAT.length};
+}
+const townGet=k=>{ const T=townIx(); return T.m.get(k)||T.alt.get(k) };
+const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};   // median: one lodging far out of town does not move the centre
+const townPl=(t,extra)=>Object.assign({name:t.name,region:t.region,lat:med(t.la),lon:med(t.lo)},extra||{});
+const isNameWord=w=>{ const I=sIndex(); const a=I&&I.post.get(w); return !!(a&&a.some(k=>!(k&3))) };
+/* "Tauste" -> where is that town? From the catalogue's own towns first, then from the live OSM search */
 function placeFor(q){
-  if(!CAT||q.length<3) return null;
-  if(!CITYIX||CITYIX.n!==CAT.length){ const m=new Map();
-    for(const c of CAT){ if(c.lat==null||!c.city) continue; const k=norm(c.city).trim(); let e=m.get(k); if(!e){e={name:c.city,region:c.region,la:[],lo:[]};m.set(k,e)} e.la.push(+c.lat); e.lo.push(+c.lon); }
-    CITYIX={m,n:CAT.length}; }
-  const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};   // median: one lodging far out of town does not move the centre
-  const e=CITYIX.m.get(q), P=PLACE[q];
-  if(P&&e) return {name:e.name,region:e.region,lat:P.lat,lon:P.lon};   // OSM gives the real town centre, the catalogue gives the province
-  if(e) return {name:e.name,region:e.region,lat:med(e.la),lon:med(e.lo)};
-  const words=q.split(/\s+/).filter(Boolean);
-  // a town inside the query: "linde la garriga" -> La Garriga (longest match, at the end or at the start)
-  let town=null,rest="";
-  for(let n=Math.min(5,words.length-1);n>=1&&!town;n--){
-    for(const [k,r] of [[words.slice(-n).join(" "),words.slice(0,-n).join(" ")],[words.slice(0,n).join(" "),words.slice(n).join(" ")]]){
-      const t=CITYIX.m.get(k); if(t&&k.length>=3){town=t;rest=r;break} } }
-  if(P&&P.client){ const t=town||CITYIX.m.get(norm(P.town)); return {client:true,name:P.name,townName:t?t.name:P.town,region:t?t.region:"",lat:P.lat,lon:P.lon} }
+  if(!CAT||!CAT.length||q.length<3) return null;
+  const fq=fold(q), e=townGet(fq), P=PLACE[q]||PLACE[norm(q).trim()];
+  if(e){ const t=townPl(e);   // OSM gives the real town centre, the catalogue gives the province, unless OSM found a namesake far away
+    if(P&&!P.client&&kmBetween(t.lat,t.lon,P.lat,P.lon)<25){t.lat=P.lat;t.lon=P.lon} return t }
+  const words=fq.split(" ").filter(Boolean);
+  // a town anywhere in the query: "linde la garriga", "ibis zaragoza", "hotel barcelona centro"; the longest and biggest town wins
+  let town=null,rest=[],best=-1;
+  for(let n=Math.min(5,words.length-1);n>=1;n--) for(let s=0;s+n<=words.length;s++){
+    const k=words.slice(s,s+n).join(" "); if(k.length<3||STOPW.has(k)||GENW.has(k)) continue;
+    const T=townIx(), prim=T.m.get(k), t=prim||T.alt.get(k); if(!t) continue;
+    const sc=n*100000+(prim?50000:0)+t.la.length; if(sc>best){best=sc;town=t;rest=[...words.slice(0,s),...words.slice(s+n)]} }
+  if(P&&P.client){ const t=town||(P.town&&townGet(fold(P.town))); return {client:true,name:P.name,townName:t?t.name:P.town,region:t?t.region:"",lat:P.lat,lon:P.lon} }
   if(P) return P;
-  if(!town&&q.length>=5&&words.length<=3){   // typo in a town name: "zaragzoa", "benetuser"
-    let best=null,bd=3; const tol=q.length<7?1:2;
-    for(const [k,t] of CITYIX.m){ if(Math.abs(k.length-q.length)>tol) continue; const d=lev(q,k,tol); if(d<bd||(d===bd&&best&&t.la.length>best.la.length)){bd=d;best=t} }
-    if(best&&bd<=tol) return {name:best.name,region:best.region,lat:med(best.la),lon:med(best.lo),typo:true};
+  const sig=words.filter(w=>!STOPW.has(w)&&!GENW.has(w));
+  if(!town&&sig.length&&sig.length<=3){
+    // typo in a town name: "zaragzoa", "benetuser", "hotel ibis zaragzoa"
+    const T=townIx(); let bt=null,bd=9,brest=null;
+    const tries=[[sig.join(" "),[]]]; if(sig.length>1) sig.forEach((w,j)=>tries.push([w,sig.filter((_,x)=>x!==j)]));
+    for(const [k,r] of tries){ if(k.length<5||isNameWord(k)) continue; const tol=k.length<7?1:2;
+      for(const [tk,t] of T.m){ if(Math.abs(tk.length-k.length)>tol||!near1(k,tk)) continue; const d=osa(k,tk,tol);
+        if(d<=tol&&(d<bd||(d===bd&&t.la.length>bt.la.length))){bd=d;bt=t;brest=r} } }
+    if(bt){ if(!brest.length) return townPl(bt,{typo:true}); town=bt; rest=brest; }
+    // half-typed town: "barcel", "torrelaveg"
+    else if(sig.length===1&&fq.length>=5&&!isNameWord(fq)){ let bp=null;
+      for(const [tk,t] of T.m) if(tk.startsWith(fq)&&(!bp||t.la.length>bp.la.length)) bp=t;
+      if(bp) return townPl(bp); }
   }
   if(town){
+    // words that only repeat the province or region ("salou tarragona") are not a client
+    const pw=new Set(fold(provOf(town.name,town.region)+" "+town.region).split(" "));
+    const rw=rest.filter(w=>!STOPW.has(w)&&!GENW.has(w)&&!pw.has(w));
+    if(!rw.length) return townPl(town);
     // "hotel colon barcelona" is a lodging search, not a client: leave it to the name search
-    const rw=rest.split(/\s+/).filter(w=>w.length>1), tk=norm(town.name);
-    if(rw.length&&CAT.some(c=>norm(c.city)===tk&&rw.every(w=>c.k.includes(w)))) return null;
-    return {name:town.name,region:town.region,lat:med(town.la),lon:med(town.lo),guess:rest};
+    const rq=rw.join(" "); if(town.ix.some(i=>textMatch(rq,CAT[i].name))) return null;
+    return townPl(town,{guess:rw.join(" ")});
   }
   return null;
 }
+/*SEARCH-END*/
+
 /* suggestions while typing: towns (typos allowed), lodgings and any other place from the map (clients, factories, areas) */
 function lev(a,b,max){ if(Math.abs(a.length-b.length)>max) return max+1; let p=[...Array(b.length+1).keys()];
   for(let i=1;i<=a.length;i++){ const c=[i]; let lo=i; for(let j=1;j<=b.length;j++){ c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); lo=Math.min(lo,c[j]) } if(lo>max) return max+1; p=c } return p[b.length] }
@@ -627,25 +754,26 @@ let sugItems=[], sugOn=-1;
 function renderSug(){
   const box=$("#qs"), raw=$("#q").value.trim(), q=norm(raw);
   if(document.activeElement!==$("#q")||q.length<2||S.sugOff===q||!CAT){box.hidden=true;sugItems=[];return}
-  placeFor("zzz"); const items=[], seen=new Set();
-  const towns=[]; const tol=q.length<5?0:q.length<7?1:2;
-  for(const [k,e] of CITYIX.m){ let sc=null;
-    if(k.startsWith(q)) sc=0; else if(q.length>=4&&k.split(/[\s-]+/).some(w=>w.startsWith(q))) sc=1;
-    else if(tol){ const d=lev(q,k.length>q.length+2?k.slice(0,q.length):k,tol); if(d<=tol) sc=1+d; }
-    if(sc!=null) towns.push([sc,-e.la.length,k,e]); }
-  towns.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-  for(const [,,k,e] of towns.slice(0,4)){ seen.add(k); items.push({kind:"town",label:cityLbl({city:e.name,region:e.region}),sub:e.la.length+(e.la.length===1?" alojamiento":" alojamientos"),val:e.name}) }
-  const known=new Set(); const D=data(); const team=D.ex?[]:D.hotels.filter(h=>norm(h.name).includes(q)).slice(0,3);
+  const T=townIx(), fq=fold(raw), items=[], seen=new Set(), cand=new Map();
+  const tol=fq.length<5?0:fq.length<7?1:2;
+  const consider=(k,e)=>{ let sc=null;
+    if(k.startsWith(fq)) sc=0; else if(fq.length>=3&&k.split(" ").some(w=>w.startsWith(fq))) sc=1;
+    else if(tol&&near1(fq,k)){ const d=osa(fq,k.length>fq.length+2?k.slice(0,fq.length):k,tol); if(d<=tol) sc=1+d; }
+    if(sc!=null&&!(cand.get(e)<=sc)) cand.set(e,sc) };
+  if(fq.length>=2){ for(const [k,e] of T.m) consider(k,e); for(const [k,e] of T.alt) consider(k,e); }
+  const towns=[...cand].sort((a,b)=>a[1]-b[1]||b[0].la.length-a[0].la.length);
+  const tset=new Set(towns.slice(0,4).map(x=>x[0]));
+  for(const [e] of towns.slice(0,4)){ seen.add(fold(e.name)); items.push({kind:"town",label:cityLbl({city:e.name,region:e.region}),sub:e.la.length+(e.la.length===1?" alojamiento":" alojamientos"),val:e.name}) }
+  const known=new Set(); const D=data(); const team=D.ex?[]:D.hotels.filter(h=>textMatch(raw,h.name+" "+h.city)).slice(0,3);
   for(const h of team){ known.add(h.osm); items.push({kind:"hotel",label:h.name,sub:placeLine(h)+" · con reseñas",id:h.id}) }
-  const first=q.split(/\s+/)[0];
-  for(const c of catSearch(raw,6,known).filter(c=>c.k.includes(first)).slice(0,Math.max(0,4-team.length))){ known.add(c.osm); items.push({kind:"hotel",label:c.name,sub:c.type+" · "+placeLine(c),id:c.id}) }
+  for(const {c} of catRank(raw,known).filter(r=>r.nh>0).slice(0,Math.max(0,4-team.length))){ known.add(c.osm); items.push({kind:"hotel",label:c.name,sub:c.type+" · "+placeLine(c),id:c.id}) }
   let np=0;
-  for(const f of (SUG[q]||[])){ if(np>=4) break; const p=f.properties, nm=norm(p.name);
-    if(seen.has(nm)) continue;
+  for(const f of (SUG[q]||[])){ if(np>=4) break; const p=f.properties, nm=fold(p.name);
+    if(seen.has(nm)||(p.osm_key==="place"&&tset.has(townGet(nm)))) continue;
     const k=({N:"n",W:"w",R:"r"}[p.osm_type]||"x")+p.osm_id;
     if(p.osm_key==="tourism"){ const c=CAT.find(x=>x.osm===k); if(c&&!known.has(k)&&items.filter(i=>i.kind==="hotel").length<5){known.add(k);items.push({kind:"hotel",label:c.name,sub:c.type+" · "+placeLine(c),id:c.id})} continue }
     const town=p.city||p.town||p.village||"", where=[p.street,p.locality||p.district,town].filter(Boolean);
-    const lbl=p.name+(town&&norm(town)!==nm?", "+town:"");
+    const lbl=p.name+(town&&fold(town)!==nm?", "+town:"");
     seen.add(nm); np++; items.push({kind:"place",label:lbl,sub:where.join(" · ")||p.county||"",pl:{client:p.osm_key!=="place",name:p.name,town,lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}}); }
   const order={town:0,hotel:1,place:2}; sugItems=items.sort((a,b)=>order[a.kind]-order[b.kind]).slice(0,12); sugOn=-1;
   if(!sugItems.length){box.hidden=true;return}
@@ -677,21 +805,15 @@ function nearPlace(pl,n,exclude,type,maxKm){
   out.sort((a,b)=>a[0]-b[0]); return out.slice(0,n);
 }
 function catSearch(q,n,exclude){
-  if(!CAT) return [];
-  const toks=norm(q).split(/\s+/).filter(t=>t.length>1); if(!toks.length||norm(q).length<3) return [];
-  const out=[], seen=new Set();
-  for(const c of (LIVE[norm(q).trim()]||[])){ if((exclude&&exclude.has(c.osm))||seen.has(c.osm)) continue; seen.add(c.osm);
-    const words=(c.k+" "+c.kc).split(/[^a-z0-9]+/).filter(Boolean);
-    const hit=toks.filter(t=>words.some(w=>w.startsWith(t)||(w.length>=4&&t.startsWith(w)))).length;
-    out.push([100+hit,c]); }
-  for(const c of CAT){
-    if((exclude&&exclude.has(c.osm))||seen.has(c.osm)) continue;
-    let ok=true,score=0;
-    for(const t of toks){const inName=c.k.includes(t),inCity=c.kc.includes(t); if(!inName&&!inCity){ok=false;break} score+=inName?(c.k.startsWith(t)?3:2):1}
-    if(ok){out.push([score,c]); if(out.length>3000)break}
-  }
-  out.sort((a,b)=>b[0]-a[0]||a[1].name.localeCompare(b[1].name));
-  return out.slice(0,n).map(x=>x[1]);
+  if(!CAT||norm(q).trim().length<3) return [];
+  const toks=fold(q).split(" ").filter(t=>t.length>1), out=[], seen=new Set();
+  for(const c of (LIVE[norm(q).trim()]||[])){ if((exclude&&exclude.has(c.osm))||seen.has(c.osm)) continue;
+    const words=fold(c.name+" "+c.city+" "+c.region).split(" ");
+    const hit=toks.filter(t=>words.some(w=>wordScore(t,w)>0)).length; if(!hit) continue;
+    seen.add(c.osm); out.push([hit,c]) }
+  out.sort((a,b)=>b[0]-a[0]); const res=out.map(x=>x[1]);
+  for(const r of catRank(q,exclude)){ if(res.length>=n) break; if(!seen.has(r.c.osm)){seen.add(r.c.osm);res.push(r.c)} }
+  return res.slice(0,n);
 }
 const findHotel = id => data().hotels.find(x=>x.id===id) || (CAT&&id&&id.startsWith("osm-")? (S.hotels.find(h=>"osm-"+h.osm===id) || CAT.find(c=>c.id===id)) : null);
 /* province next to a town, so everybody knows where Cullera or Benetússer is: "Cullera (Valencia)" */
@@ -781,7 +903,7 @@ function renderList(){
   // searching a town or a client: the team's places nearby come first, nearest first, with their distance
   const plT=q.length>=3&&!ex?placeFor(q):null, teamKm=new Map();
   if(plT){ for(const r of rows){ if(r.h.lat!=null&&r.h.lon!=null) teamKm.set(r.h,kmBetween(plT.lat,plT.lon,+r.h.lat,+r.h.lon)) } }
-  if(q) rows=rows.filter(({h})=>norm(h.name+" "+h.city+" "+(h.area||"")).includes(q)||(teamKm.has(h)&&teamKm.get(h)<=S.radius));
+  if(q) rows=rows.filter(({h})=>textMatch(q,h.name+" "+h.city+" "+(h.area||"")+" "+provOf(h.city,h.region))||(teamKm.has(h)&&teamKm.get(h)<=S.radius));
   for(const f of S.filters){
     if(f.startsWith("t:")) rows=rows.filter(({h})=>h.type===f.slice(2));
     if(f==="p80") rows=rows.filter(({st})=>st.price!=null&&st.price<=LIMIT);
@@ -797,7 +919,10 @@ function renderList(){
   let cat=(q.length>=3&&!onlyTeam)?catSearch($("#q").value,60,known):[];
   if(typeF) cat=cat.filter(c=>c.type===typeF.slice(2));
   const pl=(q.length>=3&&!onlyTeam)?placeFor(q):null, kmOf=new Map(); S.mapPlace=pl;
-  if(pl){ const near=nearPlace(pl,60,known,typeF&&typeF.slice(2),S.radius); near.forEach(([km,c])=>kmOf.set(c,km));
+  if(S.catErr&&!catP&&q.length>=3) loadCat();
+  if(pl){ let near=nearPlace(pl,60,known,typeF&&typeF.slice(2),S.radius);
+    while(!near.length&&S.radius<60&&CAT.length){ S.radius=S.radius<30?30:60; near=nearPlace(pl,60,known,typeF&&typeF.slice(2),S.radius) }   // nothing close: look further without asking
+    near.forEach(([km,c])=>kmOf.set(c,km));
     const ids=new Set(near.map(x=>x[1])); cat=[...near.map(x=>x[1]),...(pl.client?[]:cat.filter(c=>!ids.has(c)).slice(0,10))]; }
   S.mapPts=[...rows.map(({h,st})=>({h,team:true,avg:st.avg})),...cat.slice(0,300).map(c=>({h:c,team:false}))].filter(p=>p.h.lat!=null&&p.h.lon!=null);
   const mk=q+"|"+[...S.filters].join(",")+"|"+(pl?pl.lat.toFixed(3)+"|"+S.radius:"");
@@ -807,7 +932,7 @@ function renderList(){
   cat=cat.slice(0,pl?70:25);
   const nearN=cat.filter(c=>kmOf.has(c)).length;
   const wider=pl&&S.radius<60?`<button class="btn ghost wide more" data-radius="${S.radius<30?30:60}">Ver más lejos (hasta ${S.radius<30?30:60} km)</button>`:"";
-  const catHtml=pl&&!nearN?`<div class="note">No hay alojamientos a menos de ${S.radius} km de ${esc(placeLbl(pl))}.</div>${wider}`:cat.length?(pl&&nearN?`${pl.typo?`<div class="note">¿Querías decir <b>${esc(pl.name)}</b>? Te enseño lo que hay allí.</div>`:""}${pl.guess?`<div class="note">No encuentro «${esc(pl.guess)}» en el mapa, así que te enseño lo que hay cerca del centro de ${esc(pl.name)}.</div>`:""}<h2 class="subh">Más cerca de ${esc(placeLbl(pl))} <span class="note">a menos de ${S.radius} km, sin reseñas del equipo</span></h2>`+cat.slice(0,nearN).map(c=>liteCard(c,`<span class="km tnum">${kmLabel(kmOf.get(c))}</span>`)).join("")+wider+(cat.length>nearN?`<h2 class="subh">Otros con «${esc($("#q").value.trim())}» en el nombre</h2>`+cat.slice(nearN).map(c=>liteCard(c)).join(""):""):`<h2 class="subh">Otros alojamientos <span class="note">sin reseñas del equipo</span></h2>`+cat.map(c=>liteCard(c)).join("")):(q.length>=3&&CAT===null?`<div class="note">Cargando alojamientos de España…</div>`:"");
+  const catHtml=pl&&!nearN?`<div class="note">No hay alojamientos a menos de ${S.radius} km de ${esc(placeLbl(pl))}.</div>${wider}`:cat.length?(pl&&nearN?`${pl.typo?`<div class="note">¿Querías decir <b>${esc(pl.name)}</b>? Te enseño lo que hay allí.</div>`:""}${pl.guess?`<div class="note">No encuentro «${esc(pl.guess)}» en el mapa, así que te enseño lo que hay cerca del centro de ${esc(pl.name)}.</div>`:""}<h2 class="subh">Más cerca de ${esc(placeLbl(pl))} <span class="note">a menos de ${S.radius} km, sin reseñas del equipo</span></h2>`+cat.slice(0,nearN).map(c=>liteCard(c,`<span class="km tnum">${kmLabel(kmOf.get(c))}</span>`)).join("")+wider+(cat.length>nearN?`<h2 class="subh">Otros con «${esc($("#q").value.trim())}» en el nombre</h2>`+cat.slice(nearN).map(c=>liteCard(c)).join(""):""):`<h2 class="subh">Otros alojamientos <span class="note">sin reseñas del equipo</span></h2>`+cat.map(c=>liteCard(c)).join("")):(q.length>=3&&CAT===null?`<div class="note">Cargando alojamientos de España…</div>`:q.length>=3&&S.catErr?`<div class="note">No he podido descargar la lista de alojamientos (¿poca cobertura?). Lo vuelvo a intentar…</div>`:"");
   if(!rows.length){list.innerHTML=(cat.length?(q?`<div class="note">Ningún compañero ha reseñado todavía un sitio con «${esc($("#q").value)}».</div>`:""):`<div class="empty"><h2>Nada por aquí</h2><p>${q?"No encuentro «"+esc($("#q").value)+"». Prueba con la ciudad o parte del nombre.":"No hay alojamientos con esos filtros."}</p><button class="btn acc" data-new="1">Añadirlo a mano</button></div>`)+catHtml;return}
   list.innerHTML=(rows.length&&q.length>=3?`<h2 class="subh">Con reseñas del equipo${plT?` <span class="note">del más cercano al más lejano</span>`:""}</h2>`:"")+rows.map(({h,st})=>teamCard(h,st,teamKm.has(h)&&plT?`<span class="km tnum">${kmLabel(teamKm.get(h))}</span>`:"")).join("")+catHtml;
 }
@@ -962,7 +1087,7 @@ $("#selBox").addEventListener("click",e=>{if(e.target.id==="chg"){S.form.hotelId
 function suggest(){
   const raw=$("#fName").value.trim(), q=norm(raw); const {hotels,ex}=data();
   const toks=q.split(/\s+/).filter(Boolean);
-  const m=q.length<2?[]:hotels.filter(h=>!ex&&toks.every(t=>norm(h.name+" "+h.city).includes(t))).slice(0,4);
+  const m=q.length<2?[]:hotels.filter(h=>!ex&&textMatch(raw,h.name+" "+h.city)).slice(0,4);
   const known=new Set(S.hotels.map(h=>h.osm).filter(Boolean));
   const c=catSearch(raw,8,known);
   $("#sugg").innerHTML=m.map(h=>`<button type="button" data-pick="${esc(h.id)}"><b>${esc(h.name)}</b> · ${esc(cityLbl(h))} <span class="pill ok">con reseñas</span></button>`).join("")
@@ -1142,7 +1267,7 @@ function renderTab(){
   const rated=hotels.map(h=>({h,st:stats(h,reviews)})).filter(x=>x.st.rs.length);
   if(S.tab==="ranking"){
     const q=norm($("#q").value.trim()); const by={};
-    for(const x of rated){const k=norm(x.h.city||x.h.region||"Sin ciudad"); if(q&&!k.includes(q)&&!norm(x.h.name).includes(q)) continue; (by[k]=by[k]||{city:x.h.city?cityLbl(x.h):x.h.region||"Sin ciudad",xs:[]}).xs.push(x)}
+    for(const x of rated){const k=norm(x.h.city||x.h.region||"Sin ciudad"); if(q&&!textMatch(q,(x.h.city||x.h.region||"")+" "+x.h.name+" "+provOf(x.h.city,x.h.region))) continue; (by[k]=by[k]||{city:x.h.city?cityLbl(x.h):x.h.region||"Sin ciudad",xs:[]}).xs.push(x)}
     const cities=Object.values(by).sort((a,b)=>b.xs.length-a.xs.length||a.city.localeCompare(b.city));
     box.innerHTML=`<div class="tabhead"><h2>Ranking por ciudad</h2><p class="note">Los mejor valorados por el equipo${q?` en «${esc($("#q").value.trim())}»`:""}. Escribe una ciudad arriba para filtrar.</p></div>`+
       (cities.length?cities.map(c=>{c.xs.sort((a,b)=>b.st.avg-a.st.avg||b.st.rs.length-a.st.rs.length);
@@ -1239,7 +1364,7 @@ async function toggleFav(id){ const on=!S.favs.has(id); on?S.favs.add(id):S.favs
 /* ---------- home link, quick guide, suggestions ---------- */
 $("#homeLink").addEventListener("click",e=>{e.preventDefault(); closeSheet(); $("#q").value=""; S.filters.clear(); document.querySelectorAll(".chip[data-f]").forEach(c=>c.setAttribute("aria-pressed","false")); setTab("buscar")});
 const GUIDE=[
- ["🔎","Busca","Escribe la ciudad, la zona o el nombre del hotel arriba. Primero salen los sitios que ya ha probado el equipo, con su nota y lo que suele costar. Debajo, el resto de alojamientos de la zona."],
+ ["🔎","Busca","Escribe la ciudad, la zona o el nombre del hotel arriba, como te salga: sin tildes, a medias o con alguna errata también vale. Primero salen los sitios que ya ha probado el equipo, con su nota y lo que suele costar. Debajo, el resto de alojamientos de la zona."],
  ["🏨","Mira la ficha","Toca un alojamiento para ver las opiniones, el mapa, y los botones de Booking, Hoteles.com y Google con tus fechas puestas para ver el precio de hoy."],
  ["✉️","Pide la reserva a la agencia","Pon las fechas de entrada y salida arriba. En la ficha, «Copiar correo» te deja el email listo para la agencia, con el hotel y las fechas. Solo tienes que pegarlo y enviarlo."],
  ["⭐","Deja tu reseña","Al volver, pulsa «+ Reseña»: elige el sitio, toca las estrellas y el rango de precio. Lo demás es opcional. Son 10 segundos y ayudas a todos."],
