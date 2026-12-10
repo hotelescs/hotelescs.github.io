@@ -1,0 +1,5 @@
+stac list index out of range
+release 2026-11-18.0
+167711 filas
+[('hotel', 66808), ('holiday_rental_home', 44436), ('lodging', 16401), ('cottage', 8302), ('bed_and_breakfast', 7504), ('hostel', 5775), ('campground', 4423), ('resort', 2581), ('country_house', 2496), ('lodge', 2495), ('service_apartment', 2025), ('guest_house', 1122), ('cabin', 1121), ('rv_park', 746), ('ski_resort', 461), ('inn', 344), ('self_catering_accommodation', 282), ('motel', 200), ('beach_resort', 111), ('retreat', 74), ('health_retreat', 4)]
+[('hotel', 67008), ('private_lodging', 45558), ('lodging', 38975), ('bed_and_breakfast', 7504), ('campground', 4423), ('resort', 3153), ('rv_park', 746), ('inn', 344)]
