@@ -1371,7 +1371,7 @@ async function toggleFav(id){ const on=!S.favs.has(id); on?S.favs.add(id):S.favs
 /* ---------- home link, quick guide, suggestions ---------- */
 $("#homeLink").addEventListener("click",e=>{e.preventDefault(); closeSheet(); $("#q").value=""; S.filters.clear(); document.querySelectorAll(".chip[data-f]").forEach(c=>c.setAttribute("aria-pressed","false")); setTab("buscar")});
 const GUIDE=[
- ["🔎","Busca","Escribe la ciudad, la zona o el nombre del hotel arriba, como te salga: sin tildes, a medias o con alguna falta también vale. Primero salen los sitios que ya ha probado el equipo, con su nota y lo que suele costar. Debajo, el resto de alojamientos de la zona."],
+ ["🔎","Busca","Escribe la ciudad, la zona o el nombre del hotel arriba. Primero salen los sitios que ya ha probado el equipo, con su nota y lo que suele costar. Debajo, el resto de alojamientos de la zona."],
  ["🏨","Mira la ficha","Toca un alojamiento para ver las opiniones, el mapa, y los botones de Booking, Hoteles.com y Google con tus fechas puestas para ver el precio de hoy."],
  ["✉️","Pide la reserva a la agencia","Pon las fechas de entrada y salida arriba. En la ficha, «Copiar correo» te deja el email listo para la agencia, con el hotel y las fechas. Solo tienes que pegarlo y enviarlo."],
  ["⭐","Deja tu reseña","Al volver, pulsa «+ Reseña»: elige el sitio, toca las estrellas y el rango de precio. Lo demás es opcional. Son 10 segundos y ayudas a todos."],
