@@ -502,12 +502,19 @@ const addDays = (s,n) => {const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+
 const nightsOf = () => {const a=new Date($("#din").value+"T12:00:00"),b=new Date($("#dout").value+"T12:00:00");return Math.max(0,Math.round((b-a)/864e5))};
 const longDate = s => new Date(s+"T12:00:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 const shortDate = s => new Date(s+"T12:00:00").toLocaleDateString("es-ES",{day:"2-digit",month:"2-digit"});
+const validD = v => /^\d{4}-\d{2}-\d{2}$/.test(v||"") && !isNaN(new Date(v+"T12:00:00"));
 (function initDates(){
   let din=iso(new Date()), dout=addDays(din,1);
-  try{const saved=JSON.parse(localStorage.getItem("ryc-dates")||"null"); if(saved&&saved.din>=din){din=saved.din;dout=saved.dout}}catch(e){}
+  try{const saved=JSON.parse(localStorage.getItem("ryc-dates")||"null"); if(saved&&validD(saved.din)&&saved.din>=din){din=saved.din;dout=validD(saved.dout)&&saved.dout>din?saved.dout:addDays(din,1)}}catch(e){}
   $("#din").value=din; $("#dout").value=dout; $("#din").min=iso(new Date());
 })();
+let lastDin=$("#din").value;
 function onDates(e){
+  if(e&&e.type==="input"&&!e.target.value) return; /* tecleando a medias: esperar a change/blur */
+  /* «Borrar» en el selector deja la fecha vacía: se repone sola para que el campo siga funcionando */
+  if(!validD($("#din").value)) $("#din").value=validD(lastDin)&&lastDin>=$("#din").min?lastDin:iso(new Date());
+  if(!validD($("#dout").value)) $("#dout").value=addDays($("#din").value,1);
+  lastDin=$("#din").value;
   if(e&&e.target.id==="din"&&$("#dout").value<=$("#din").value) $("#dout").value=addDays($("#din").value,1);
   $("#dout").min=addDays($("#din").value,1);
   const n=nightsOf(); $("#nights").textContent=n+(n===1?" noche":" noches");
@@ -517,7 +524,7 @@ function onDates(e){
   if(S.view==="hotel") renderHotel();
 }
 $("#din").addEventListener("change",onDates); $("#dout").addEventListener("change",onDates); onDates();
-["din","dout"].forEach(id=>{$("#"+id).addEventListener("input",onDates);$("#"+id).addEventListener("click",e=>{try{e.target.showPicker&&e.target.showPicker()}catch(x){}})});
+["din","dout"].forEach(id=>{$("#"+id).addEventListener("input",onDates);$("#"+id).addEventListener("blur",onDates);$("#"+id).addEventListener("click",e=>{try{e.target.showPicker&&e.target.showPicker()}catch(x){}})});
 
 /* ---------- derived ---------- */
 const data = () => (S.live && S.hotels.length) ? {hotels:S.hotels,reviews:S.reviews,ex:false} : (S.loading&&S.live?{hotels:[],reviews:[],ex:false}:{hotels:EXAMPLES.hotels,reviews:EXAMPLES.reviews,ex:true});
