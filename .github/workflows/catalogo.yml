@@ -1,7 +1,7 @@
 name: Actualizar catálogo de alojamientos
 
 # Descarga los datos de OpenStreetMap de España (Geofabrik), saca todos los alojamientos
-# le suma los registros oficiales de turismo (tools/merge_registries.py)
+# le suma los registros oficiales de turismo y Overture Maps (tools/merge_registries.py)
 # y guarda hotels-es.json en el repositorio. Se lanza a mano y sola a las 4:00 (hora de España):
 # a diario del 27 al 29 de noviembre de 2026 y, desde el 30, cada lunes.
 # Si una comunidad no responde, se conservan sus alojamientos de la vez anterior.
@@ -33,7 +33,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q osmium-tool
-          pip install osmium==4.0.2 openpyxl xlrd pyproj
+          pip install osmium==4.0.2 openpyxl xlrd pyproj duckdb==1.4.2
 
       - name: Descargar España y Canarias (Geofabrik)
         run: |
@@ -57,6 +57,11 @@ jobs:
       - name: Generar hotels-es.json
         run: cp hotels-es.json /tmp/prev-hotels.json && python tools/build_catalog.py hotels-es.json /tmp/osm/spain-alojamientos.osm.pbf /tmp/osm/canarias-alojamientos.osm.pbf
 
+      - name: Descargar Overture Maps (lugares gratuitos de Meta, Microsoft y otros; si falla se conservan los de la vez anterior)
+        continue-on-error: true
+        timeout-minutes: 40
+        run: python tools/overture.py /tmp/overture-es.json
+
       - name: Añadir registros oficiales de turismo (datos abiertos de comunidades y cabildos)
         run: python tools/merge_registries.py hotels-es.json
       - name: Provincia de cada población
@@ -68,5 +73,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add hotels-es.json provincias.json data/registros.json data/geocache.json
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
-          git commit -m "Catálogo de alojamientos actualizado (OpenStreetMap + registros oficiales) ($(date +%F))"
+          git commit -m "Catálogo de alojamientos actualizado (OpenStreetMap + registros oficiales + Overture) ($(date +%F))"
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 10; done
