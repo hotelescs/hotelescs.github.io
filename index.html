@@ -1006,7 +1006,7 @@ function renderHotel(){
     <div class="section">
       <h3>Precio de hoy y reserva</h3>
       <div class="links">${bookingLinks(h).map(([t,u])=>`<a class="lbtn" href="${esc(u)}" target="_blank" rel="noopener">${t}<span>abrir ↗</span></a>`).join("")}</div>
-      <div class="note">Se abren con tus fechas (${shortDate($("#din").value)} a ${shortDate($("#dout").value)}) para ver el precio real de hoy.</div>
+      <div class="note">Se abren con tus fechas (${shortDate($("#din").value)} a ${shortDate($("#dout").value)}) para ver el precio real de hoy. Si el hotel no aparece en la página, es que no tiene disponibilidad esas fechas.</div>
     </div>
 
     <div class="section mail">
