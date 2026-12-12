@@ -144,8 +144,23 @@
       async remove(k) { const { error } = await sb.from("favorites").delete().eq("hotel_key", k); if (error) throw error; }
     };
     const sugg = {
-      async send(text) { const { error } = await sb.from("suggestions").insert({ text: String(text).slice(0, 1000) }); if (error) throw error; }
+      async send(text) {
+        text = String(text).slice(0, 1000);
+        const { error } = await sb.from("suggestions").insert({ text }); if (error) throw error;
+        notify(text).catch(e => console.warn("aviso de sugerencia no enviado", e)); // la sugerencia ya está guardada aunque falle el aviso
+      }
     };
+    // Aviso por correo de cada sugerencia (Web3Forms, gratis). Sin clave en config.js no se envía nada.
+    async function notify(text) {
+      if (!C.avisoKey) return;
+      let name = meta.name || "";
+      try { const { data } = await sb.from("profiles").select("name").eq("id", me.id).maybeSingle(); if (data && data.name) name = data.name; } catch (e) {}
+      const r = await fetch("https://api.web3forms.com/submit", { method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ access_key: C.avisoKey, subject: "HotelesCS: nueva sugerencia de " + (name || "un técnico"),
+          from_name: "HotelesCS", "De": name || "(sin nombre)", "Sugerencia": text, "Fecha": new Date().toLocaleString("es-ES") }) });
+      if (!r.ok) throw new Error("Web3Forms " + r.status);
+    }
     return { db, user, favs, sugg };
   };
 })();
