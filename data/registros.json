@@ -1,26 +1,26 @@
 {
- "total": 66196,
- "añadidos": 41681,
+ "total": 66202,
+ "añadidos": 41679,
  "por_region": {
   "Andalucía": 5102,
-  "Aragón": 2903,
+  "Aragón": 2905,
   "Asturias": 1001,
-  "Baleares": 2023,
-  "C. Valenciana": 3412,
-  "Canarias": 3742,
+  "Baleares": 2019,
+  "C. Valenciana": 3409,
+  "Canarias": 3745,
   "Cantabria": 609,
-  "Castilla y León": 5822,
+  "Castilla y León": 5821,
   "Castilla-La Mancha": 1512,
-  "Cataluña": 6085,
+  "Cataluña": 6086,
   "Ceuta": 9,
   "Extremadura": 2167,
-  "Galicia": 1442,
+  "Galicia": 1439,
   "La Rioja": 177,
   "Madrid": 1704,
   "Melilla": 5,
-  "Murcia": 1020,
-  "Navarra": 1845,
-  "País Vasco": 1101
+  "Murcia": 1021,
+  "Navarra": 1846,
+  "País Vasco": 1102
  },
  "fuentes": [
   {
@@ -29,8 +29,8 @@
    "url": "https://analisi.transparenciacatalunya.cat/api/v3/views/t2h3-cgys/export.csv?accessType=DOWNLOAD",
    "filas": 112050,
    "resultado": {
-    "ya estaba": 2009,
-    "añadido (ubicación aproximada)": 3829,
+    "ya estaba": 2008,
+    "añadido (ubicación aproximada)": 3830,
     "sin ubicación": 436,
     "repetido en la fuente": 103,
     "excluido (VUT, camping...)": 105641,
@@ -242,8 +242,8 @@
    "url": "https://datos.canarias.es/catalogos/estadisticas/dataset/46b11d54-6efc-42d7-8de7-7f849168cbe5/resource/01215581-33a6-4b4e-a6f5-f0eb6c120a40/download/alojatur_2026.csv",
    "filas": 1336,
    "resultado": {
-    "ya estaba": 1247,
-    "añadido": 80,
+    "ya estaba": 1248,
+    "añadido": 79,
     "repetido en la fuente": 9
    },
    "errores": [],
@@ -375,8 +375,8 @@
    "url": "https://datos.tenerife.es/ckan/dataset/253d5bb2-c6ec-4b9c-a02c-397ba128ad59/resource/4c045ca7-e1be-48cf-b3e9-dbd9dce58212/download/alojamientos-turisticos-de-tenerife.csv",
    "filas": 717,
    "resultado": {
-    "añadido (ubicación aproximada)": 203,
-    "ya estaba": 453,
+    "añadido (ubicación aproximada)": 207,
+    "ya estaba": 449,
     "repetido en la fuente": 11,
     "excluido (VUT, camping...)": 15,
     "sin ubicación": 35
@@ -424,17 +424,62 @@
   {
    "fuente": "lapalma",
    "region": "Canarias",
-   "url": null,
-   "filas": 0,
+   "url": "https://www.opendatalapalma.es/datasets/5066d53b830746e5977e51c475b4cc6f_0.geojson",
+   "filas": 604,
    "resultado": {
-    "conservado de la vez anterior": 89
+    "ya estaba": 276,
+    "repetido en la fuente": 4,
+    "añadido": 89,
+    "excluido (VUT, camping...)": 235
    },
-   "errores": [
-    "https://www.opendatalapalma.es/datasets/5066d53b830746e5977e51c475b4cc6f_0.geojs empty"
+   "errores": [],
+   "tipos": {
+    "Casa Rural Extrahotelera": 209,
+    "Apartamento Extrahotelera": 119,
+    "Pensión Hotelera": 17,
+    "Vivienda turística Extrahotelera": 16,
+    "Hotel Hotelera": 15,
+    "Casa Medio rural Extrahotelera": 4,
+    "Villa Extrahotelera": 3,
+    "Casa Emblemática Extrahotelera": 1,
+    "Hotel Emblemático Hotelera": 1
+   },
+   "columnas": [
+    "OBJECTID",
+    "ID",
+    "NOMBRE",
+    "MODALIDAD",
+    "TIPO",
+    "DIRECCION",
+    "MUNICIPIO",
+    "TELEFONO",
+    "UTM_X",
+    "UTM_Y",
+    "PLAZAS",
+    "SIGNATURA",
+    "OBSERVACIO",
+    "Estado",
+    "Est_LLav",
+    "_geom"
    ],
-   "tipos": {},
-   "columnas": [],
-   "ejemplo": {}
+   "ejemplo": {
+    "OBJECTID": "1",
+    "ID": "1",
+    "NOMBRE": "Palma Romántica, La",
+    "MODALIDAD": "Hotelera",
+    "TIPO": "Hotel",
+    "DIRECCION": "Topo de Las Llanadas",
+    "MUNICIPIO": "Barlovento",
+    "TELEFONO": "922186221",
+    "UTM_X": "226214",
+    "UTM_Y": "3191506",
+    "PLAZAS": "77",
+    "SIGNATURA": "H-38/5/0026",
+    "OBSERVACIO": "H/***",
+    "Estado": "Tramitado",
+    "Est_LLav": "3",
+    "_geom": "[-1982104.75093313, 3353019.05087463]"
+   }
   },
   {
    "fuente": "eus-hot",
@@ -517,11 +562,11 @@
    "fuente": "eus-all",
    "region": "País Vasco",
    "url": "https://opendata.euskadi.eus/contenidos/ds_recursos_turisticos/alojamiento_de_euskadi/opendata/alojamientos.geojson",
-   "filas": 1485,
+   "filas": 1486,
    "resultado": {
     "ya estaba": 1033,
     "repetido en la fuente": 46,
-    "añadido": 377,
+    "añadido": 378,
     "excluido (VUT, camping...)": 28,
     "sin nombre": 1
    },
@@ -534,7 +579,7 @@
     "Agroturismos": 157,
     "Albergues": 87,
     "Campings": 28,
-    "Hotel-Apartamento": 21
+    "Hotel-Apartamento": 22
    },
    "columnas": [
     "documentname",
@@ -1017,8 +1062,8 @@
    "url": "https://dadesobertes.gva.es/dataset/981cda16-b6a5-428e-920a-729cb153f9b8/resource/6b31800d-f2e8-4e99-ad4d-913aa71ad1dc/download/lista-de-casas-rurales.csv",
    "filas": 1083,
    "resultado": {
-    "añadido (ubicación aproximada)": 839,
-    "ya estaba": 167,
+    "añadido (ubicación aproximada)": 838,
+    "ya estaba": 168,
     "sin ubicación": 68,
     "repetido en la fuente": 9
    },
@@ -1833,8 +1878,8 @@
    "url": "https://opendata.aragon.es/GA_OD_Core/download?resource_id=65&formato=csv",
    "filas": 946,
    "resultado": {
-    "añadido (ubicación aproximada)": 415,
-    "ya estaba": 443,
+    "añadido (ubicación aproximada)": 414,
+    "ya estaba": 444,
     "sin ubicación": 79,
     "repetido en la fuente": 9
    },
@@ -2006,10 +2051,10 @@
    "url": "https://opendata.aragon.es/GA_OD_Core/download?resource_id=73&formato=csv",
    "filas": 2060,
    "resultado": {
-    "añadido (ubicación aproximada)": 1386,
+    "añadido (ubicación aproximada)": 1389,
     "ya estaba": 169,
     "repetido en la fuente": 13,
-    "sin ubicación": 489,
+    "sin ubicación": 486,
     "sin nombre": 3
    },
    "errores": [],
@@ -2258,16 +2303,16 @@
    "fuente": "cyl-apt",
    "region": "Castilla y León",
    "url": "https://datosabiertos.jcyl.es/web/jcyl/risp/es/turismo/apartamentos/1284211832109.csv",
-   "filas": 689,
+   "filas": 688,
    "resultado": {
-    "añadido (ubicación aproximada)": 478,
+    "añadido (ubicación aproximada)": 477,
     "ya estaba": 171,
     "sin ubicación": 38,
     "repetido en la fuente": 2
    },
    "errores": [],
    "tipos": {
-    "": 689
+    "": 688
    },
    "columnas": [
     "N.Registro",
@@ -2453,9 +2498,9 @@
    "fuente": "nav-all",
    "region": "Navarra",
    "url": "https://datosabiertos.navarra.es/datastore/dump/5527debf-7e72-4f9e-8e12-b562f3027fc2?format=csv&bom=True",
-   "filas": 2851,
+   "filas": 2850,
    "resultado": {
-    "añadido (ubicación aproximada)": 1488,
+    "añadido (ubicación aproximada)": 1487,
     "ya estaba": 536,
     "excluido (VUT, camping...)": 331,
     "sin ubicación": 420,
@@ -2465,7 +2510,7 @@
    "errores": [],
    "tipos": {
     "Apartamento Turístico": 1000,
-    "Casa rural vivienda": 602,
+    "Casa rural vivienda": 601,
     "Apartamento Turístico Rural": 319,
     "Vivienda Turística": 175,
     "Hostal": 144,
@@ -2686,15 +2731,15 @@
    "fuente": "nav-rur",
    "region": "Navarra",
    "url": "https://datosabiertos.navarra.es/datastore/dump/74e164d1-a0a4-485f-993c-15befc3b04b7?format=csv&bom=True",
-   "filas": 704,
+   "filas": 703,
    "resultado": {
     "sin ubicación": 200,
-    "ya estaba": 494,
+    "ya estaba": 493,
     "repetido en la fuente": 10
    },
    "errores": [],
    "tipos": {
-    "Casa rural vivienda": 602,
+    "Casa rural vivienda": 601,
     "Casa rural habitaciones": 102
    },
    "columnas": [
@@ -2738,23 +2783,23 @@
    "fuente": "and",
    "region": "Andalucía",
    "url": "https://datos.juntadeandalucia.es/api/v0/openrta/all?format=csv",
-   "filas": 179281,
+   "filas": 179267,
    "resultado": {
     "ya estaba": 1463,
-    "añadido": 1126,
-    "excluido (VUT, camping...)": 27696,
+    "añadido": 1124,
+    "excluido (VUT, camping...)": 27698,
     "repetido en la fuente": 8,
-    "sin nombre": 148986,
+    "sin nombre": 148972,
     "añadido (ubicación aproximada)": 2
    },
    "errores": [],
    "tipos": {
-    "Completa": 23334,
-    "": 3658,
-    "Hotel": 1261,
+    "Completa": 23335,
+    "": 3659,
+    "Hotel": 1260,
     "Por habitaciones": 704,
     "Pensión": 644,
-    "Hostal": 562,
+    "Hostal": 561,
     "Hotel-Apartamento": 80,
     "Albergue": 52
    },
@@ -2906,8 +2951,8 @@
    "url": "https://intranet.caib.es/opendatacataleg/files/dataset/allotjaments_turistics_menorca/allotjaments_turistics_menorca.geojson",
    "filas": 443,
    "resultado": {
-    "ya estaba": 153,
-    "añadido": 279,
+    "ya estaba": 155,
+    "añadido": 277,
     "excluido (VUT, camping...)": 2,
     "repetido en la fuente": 9
    },
@@ -3255,8 +3300,8 @@
    "url": "/tmp/overture-es.json",
    "filas": 42386,
    "resultado": {
-    "añadido": 18418,
-    "ya estaba": 20544,
+    "añadido": 18416,
+    "ya estaba": 20546,
     "repetido en la fuente": 3424
    },
    "errores": []
