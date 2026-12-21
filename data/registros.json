@@ -1,44 +1,44 @@
 {
- "total": 66202,
- "añadidos": 41679,
+ "total": 67308,
+ "añadidos": 42767,
  "por_region": {
-  "Andalucía": 5102,
-  "Aragón": 2905,
-  "Asturias": 1001,
-  "Baleares": 2019,
-  "C. Valenciana": 3409,
-  "Canarias": 3745,
-  "Cantabria": 609,
-  "Castilla y León": 5821,
-  "Castilla-La Mancha": 1512,
-  "Cataluña": 6086,
-  "Ceuta": 9,
-  "Extremadura": 2167,
-  "Galicia": 1439,
-  "La Rioja": 177,
-  "Madrid": 1704,
+  "Andalucía": 5334,
+  "Aragón": 2943,
+  "Asturias": 1030,
+  "Baleares": 2059,
+  "C. Valenciana": 3526,
+  "Canarias": 3848,
+  "Cantabria": 682,
+  "Castilla y León": 5923,
+  "Castilla-La Mancha": 1566,
+  "Cataluña": 6218,
+  "Ceuta": 13,
+  "Extremadura": 2193,
+  "Galicia": 1489,
+  "La Rioja": 200,
+  "Madrid": 1737,
   "Melilla": 5,
-  "Murcia": 1021,
-  "Navarra": 1846,
-  "País Vasco": 1102
+  "Murcia": 1038,
+  "Navarra": 1836,
+  "País Vasco": 1127
  },
  "fuentes": [
   {
    "fuente": "cat",
    "region": "Cataluña",
    "url": "https://analisi.transparenciacatalunya.cat/api/v3/views/t2h3-cgys/export.csv?accessType=DOWNLOAD",
-   "filas": 112050,
+   "filas": 112059,
    "resultado": {
     "ya estaba": 2008,
     "añadido (ubicación aproximada)": 3830,
     "sin ubicación": 436,
     "repetido en la fuente": 103,
-    "excluido (VUT, camping...)": 105641,
+    "excluido (VUT, camping...)": 105650,
     "sin nombre": 32
    },
    "errores": [],
    "tipos": {
-    "Habitatges d'ús turístic": 103809,
+    "Habitatges d'ús turístic": 103818,
     "Hotels Hotel Hotel": 1959,
     "Llars compartides": 1472,
     "Hotels Hostal o pensió No aplica": 1060,
@@ -311,8 +311,8 @@
    "filas": 5986,
    "resultado": {
     "excluido (VUT, camping...)": 5132,
-    "ya estaba": 589,
-    "añadido": 251,
+    "ya estaba": 588,
+    "añadido": 252,
     "repetido en la fuente": 12,
     "sin nombre": 2
    },
@@ -485,9 +485,9 @@
    "fuente": "eus-hot",
    "region": "País Vasco",
    "url": "https://opendata.euskadi.eus/contenidos/ds_recursos_turisticos/hoteles_de_euskadi/opendata/alojamientos.geojson",
-   "filas": 862,
+   "filas": 863,
    "resultado": {
-    "ya estaba": 463,
+    "ya estaba": 464,
     "añadido": 388,
     "repetido en la fuente": 10,
     "sin nombre": 1
@@ -497,7 +497,7 @@
     "Hoteles": 327,
     "Pensiones": 310,
     "Apartamentos": 203,
-    "Hotel-Apartamento": 21
+    "Hotel-Apartamento": 22
    },
    "columnas": [
     "documentname",
@@ -562,9 +562,9 @@
    "fuente": "eus-all",
    "region": "País Vasco",
    "url": "https://opendata.euskadi.eus/contenidos/ds_recursos_turisticos/alojamiento_de_euskadi/opendata/alojamientos.geojson",
-   "filas": 1486,
+   "filas": 1487,
    "resultado": {
-    "ya estaba": 1033,
+    "ya estaba": 1034,
     "repetido en la fuente": 46,
     "añadido": 378,
     "excluido (VUT, camping...)": 28,
@@ -574,10 +574,10 @@
    "tipos": {
     "Hoteles": 338,
     "Pensiones": 330,
-    "Casas Rurales": 298,
-    "Apartamentos": 225,
+    "Casas Rurales": 299,
+    "Apartamentos": 226,
     "Agroturismos": 157,
-    "Albergues": 87,
+    "Albergues": 86,
     "Campings": 28,
     "Hotel-Apartamento": 22
    },
@@ -720,14 +720,14 @@
    "fuente": "eus-alb",
    "region": "País Vasco",
    "url": "https://opendata.euskadi.eus/contenidos/ds_recursos_turisticos/albergues_de_euskadi/opendata/alojamientos.geojson",
-   "filas": 87,
+   "filas": 86,
    "resultado": {
-    "ya estaba": 85,
+    "ya estaba": 84,
     "repetido en la fuente": 2
    },
    "errores": [],
    "tipos": {
-    "Albergues": 87
+    "Albergues": 86
    },
    "columnas": [
     "documentname",
@@ -977,8 +977,8 @@
    "url": "https://dadesobertes.gva.es/dataset/247d0314-ecb0-4d25-a0f3-bd3d977fc911/resource/71d330c9-85e9-4ad5-94b6-95a07e6c2d51/download/listarthoteles_20260317.json",
    "filas": 1603,
    "resultado": {
-    "ya estaba": 578,
-    "añadido (ubicación aproximada)": 923,
+    "ya estaba": 579,
+    "añadido (ubicación aproximada)": 922,
     "sin ubicación": 96,
     "repetido en la fuente": 4,
     "sin nombre": 2
@@ -1060,16 +1060,16 @@
    "fuente": "gva-rur",
    "region": "C. Valenciana",
    "url": "https://dadesobertes.gva.es/dataset/981cda16-b6a5-428e-920a-729cb153f9b8/resource/6b31800d-f2e8-4e99-ad4d-913aa71ad1dc/download/lista-de-casas-rurales.csv",
-   "filas": 1083,
+   "filas": 1084,
    "resultado": {
-    "añadido (ubicación aproximada)": 838,
+    "añadido (ubicación aproximada)": 839,
     "ya estaba": 168,
     "sin ubicación": 68,
     "repetido en la fuente": 9
    },
    "errores": [],
    "tipos": {
-    "CASA RURAL": 1083
+    "CASA RURAL": 1084
    },
    "columnas": [
     "categoria",
@@ -1879,8 +1879,8 @@
    "filas": 946,
    "resultado": {
     "añadido (ubicación aproximada)": 414,
-    "ya estaba": 444,
-    "sin ubicación": 79,
+    "ya estaba": 445,
+    "sin ubicación": 78,
     "repetido en la fuente": 9
    },
    "errores": [],
@@ -1966,8 +1966,8 @@
    "filas": 508,
    "resultado": {
     "añadido (ubicación aproximada)": 334,
-    "ya estaba": 90,
-    "sin ubicación": 78,
+    "ya estaba": 91,
+    "sin ubicación": 77,
     "repetido en la fuente": 5,
     "sin nombre": 1
    },
@@ -2049,19 +2049,19 @@
    "fuente": "ara-rur",
    "region": "Aragón",
    "url": "https://opendata.aragon.es/GA_OD_Core/download?resource_id=73&formato=csv",
-   "filas": 2060,
+   "filas": 2061,
    "resultado": {
-    "añadido (ubicación aproximada)": 1389,
-    "ya estaba": 169,
+    "añadido (ubicación aproximada)": 1396,
+    "ya estaba": 171,
     "repetido en la fuente": 13,
-    "sin ubicación": 486,
+    "sin ubicación": 478,
     "sin nombre": 3
    },
    "errores": [],
    "tipos": {
-    "CR Casa turismo rural 2": 1153,
-    "CR Apartamento turismo rural 2": 540,
-    "CR ..... 1": 331,
+    "CR Casa turismo rural 2": 1154,
+    "CR Apartamento turismo rural 2": 541,
+    "CR ..... 1": 330,
     "CR Casa turismo rural 1": 9,
     "CR 1 2": 9,
     "CR 3 1": 5,
@@ -2230,16 +2230,16 @@
    "url": "https://datosabiertos.jcyl.es/web/jcyl/risp/es/turismo/alojamientos_hoteleros/1284211831639.csv",
    "filas": 1737,
    "resultado": {
-    "añadido (ubicación aproximada)": 853,
-    "ya estaba": 800,
+    "añadido (ubicación aproximada)": 854,
+    "ya estaba": 799,
     "sin ubicación": 72,
     "sin nombre": 1,
     "repetido en la fuente": 11
    },
    "errores": [],
    "tipos": {
-    "Hostal": 475,
-    "Hotel": 472,
+    "Hostal": 476,
+    "Hotel": 471,
     "Pensión": 338,
     "Hostal Residencia": 299,
     "Hotel Residencia": 114,
@@ -2303,16 +2303,16 @@
    "fuente": "cyl-apt",
    "region": "Castilla y León",
    "url": "https://datosabiertos.jcyl.es/web/jcyl/risp/es/turismo/apartamentos/1284211832109.csv",
-   "filas": 688,
+   "filas": 689,
    "resultado": {
     "añadido (ubicación aproximada)": 477,
     "ya estaba": 171,
-    "sin ubicación": 38,
+    "sin ubicación": 39,
     "repetido en la fuente": 2
    },
    "errores": [],
    "tipos": {
-    "": 688
+    "": 689
    },
    "columnas": [
     "N.Registro",
@@ -2365,16 +2365,16 @@
    "fuente": "cyl-alb",
    "region": "Castilla y León",
    "url": "https://datosabiertos.jcyl.es/web/jcyl/risp/es/turismo/albergues_turisticos/1284211830763.csv",
-   "filas": 369,
+   "filas": 370,
    "resultado": {
     "ya estaba": 148,
     "añadido (ubicación aproximada)": 199,
-    "sin ubicación": 20,
+    "sin ubicación": 21,
     "repetido en la fuente": 2
    },
    "errores": [],
    "tipos": {
-    "Albergue turístico": 249,
+    "Albergue turístico": 250,
     "Albergue turístico de los Caminos a Santiago": 120
    },
    "columnas": [
@@ -2428,19 +2428,19 @@
    "fuente": "cyl-rur",
    "region": "Castilla y León",
    "url": "https://datosabiertos.jcyl.es/web/jcyl/risp/es/turismo/turismo_rural/1284211842462.csv",
-   "filas": 4137,
+   "filas": 4131,
    "resultado": {
-    "añadido (ubicación aproximada)": 2859,
-    "ya estaba": 883,
+    "añadido (ubicación aproximada)": 2854,
+    "ya estaba": 882,
     "sin ubicación": 372,
     "repetido en la fuente": 23
    },
    "errores": [],
    "tipos": {
-    "Casa Rural": 1900,
-    "Casa Rural de Alquiler": 1475,
-    "Hotel Rural": 539,
-    "Posada": 123,
+    "Casa Rural": 1899,
+    "Casa Rural de Alquiler": 1470,
+    "Hotel Rural": 538,
+    "Posada": 124,
     "Casa Rural de Alojamiento Compartido": 100
    },
    "columnas": [
@@ -2500,22 +2500,22 @@
    "url": "https://datosabiertos.navarra.es/datastore/dump/5527debf-7e72-4f9e-8e12-b562f3027fc2?format=csv&bom=True",
    "filas": 2850,
    "resultado": {
-    "añadido (ubicación aproximada)": 1487,
-    "ya estaba": 536,
-    "excluido (VUT, camping...)": 331,
-    "sin ubicación": 420,
+    "añadido (ubicación aproximada)": 1491,
+    "ya estaba": 534,
+    "excluido (VUT, camping...)": 332,
+    "sin ubicación": 417,
     "sin nombre": 1,
     "repetido en la fuente": 75
    },
    "errores": [],
    "tipos": {
-    "Apartamento Turístico": 1000,
-    "Casa rural vivienda": 601,
+    "Apartamento Turístico": 999,
+    "Casa rural vivienda": 600,
     "Apartamento Turístico Rural": 319,
     "Vivienda Turística": 175,
     "Hostal": 144,
-    "Vivienda Turística Rural": 130,
-    "Albergue turístico": 115,
+    "Vivienda Turística Rural": 131,
+    "Albergue turístico": 116,
     "Casa rural habitaciones": 102,
     "Hotel": 101,
     "Pensión": 93,
@@ -2568,8 +2568,8 @@
    "url": "https://datosabiertos.navarra.es/datastore/dump/623f1d34-6ef3-4591-bbc0-6a71ff867ad1?format=csv&bom=True",
    "filas": 372,
    "resultado": {
-    "ya estaba": 334,
-    "sin ubicación": 35,
+    "ya estaba": 335,
+    "sin ubicación": 34,
     "añadido (ubicación aproximada)": 1,
     "repetido en la fuente": 2
    },
@@ -2624,19 +2624,19 @@
    "url": "https://datosabiertos.navarra.es/datastore/dump/e761b1ec-23ed-4523-bf56-d8f7a338ae3c?format=csv&bom=True",
    "filas": 1634,
    "resultado": {
-    "excluido (VUT, camping...)": 305,
+    "excluido (VUT, camping...)": 306,
     "ya estaba": 1105,
-    "sin ubicación": 180,
+    "sin ubicación": 179,
     "sin nombre": 1,
     "añadido (ubicación aproximada)": 1,
     "repetido en la fuente": 42
    },
    "errores": [],
    "tipos": {
-    "Apartamento Turístico": 1000,
+    "Apartamento Turístico": 999,
     "Apartamento Turístico Rural": 319,
     "Vivienda Turística": 175,
-    "Vivienda Turística Rural": 130,
+    "Vivienda Turística Rural": 131,
     "Bloque apartamentos turísticos": 8,
     "Apartamento": 1
    },
@@ -2681,14 +2681,14 @@
    "fuente": "nav-alb",
    "region": "Navarra",
    "url": "https://datosabiertos.navarra.es/datastore/dump/95ca4059-d22d-4dbe-86d8-f05dc5a20c3f?format=csv&bom=True",
-   "filas": 115,
+   "filas": 116,
    "resultado": {
-    "ya estaba": 110,
+    "ya estaba": 111,
     "sin ubicación": 5
    },
    "errores": [],
    "tipos": {
-    "Albergue turístico": 115
+    "Albergue turístico": 116
    },
    "columnas": [
     "_id",
@@ -2731,15 +2731,15 @@
    "fuente": "nav-rur",
    "region": "Navarra",
    "url": "https://datosabiertos.navarra.es/datastore/dump/74e164d1-a0a4-485f-993c-15befc3b04b7?format=csv&bom=True",
-   "filas": 703,
+   "filas": 702,
    "resultado": {
-    "sin ubicación": 200,
+    "sin ubicación": 199,
     "ya estaba": 493,
     "repetido en la fuente": 10
    },
    "errores": [],
    "tipos": {
-    "Casa rural vivienda": 601,
+    "Casa rural vivienda": 600,
     "Casa rural habitaciones": 102
    },
    "columnas": [
@@ -2783,23 +2783,23 @@
    "fuente": "and",
    "region": "Andalucía",
    "url": "https://datos.juntadeandalucia.es/api/v0/openrta/all?format=csv",
-   "filas": 179267,
+   "filas": 179310,
    "resultado": {
     "ya estaba": 1463,
-    "añadido": 1124,
-    "excluido (VUT, camping...)": 27698,
+    "añadido": 1118,
+    "excluido (VUT, camping...)": 27709,
     "repetido en la fuente": 8,
-    "sin nombre": 148972,
+    "sin nombre": 149010,
     "añadido (ubicación aproximada)": 2
    },
    "errores": [],
    "tipos": {
-    "Completa": 23335,
-    "": 3659,
-    "Hotel": 1260,
+    "Completa": 23342,
+    "": 3663,
+    "Hotel": 1255,
     "Por habitaciones": 704,
     "Pensión": 644,
-    "Hostal": 561,
+    "Hostal": 560,
     "Hotel-Apartamento": 80,
     "Albergue": 52
    },
@@ -2879,9 +2879,9 @@
    "url": "https://intranet.caib.es/opendatacataleg/files/dataset/allotjaments_turistics_mallorca/allotjaments_turistics_mallorca.geojson",
    "filas": 1875,
    "resultado": {
-    "ya estaba": 990,
+    "ya estaba": 991,
     "añadido (ubicación aproximada)": 298,
-    "añadido": 517,
+    "añadido": 516,
     "repetido en la fuente": 45,
     "sin ubicación": 2,
     "de baja": 22,
@@ -3039,8 +3039,8 @@
    "filas": 0,
    "resultado": {},
    "errores": [
-    "https://abertos.xunta.gal/catalogo/cultura-ocio-deporte/-/dataset/0022/rexistro- URLError(TimeoutError(110, 'Connection timed out'))",
-    "https://abertos.xunta.gal/catalogo/cultura-ocio-deporte/-/dataset/0022/rexistro- URLError(TimeoutError(110, 'Connection timed out'))"
+    "https://abertos.xunta.gal/catalogo/cultura-ocio-deporte/-/dataset/0022/rexistro- <HTTPError 500: 'Internal Server Error'>",
+    "https://abertos.xunta.gal/catalogo/cultura-ocio-deporte/-/dataset/0022/rexistro- <HTTPError 500: 'Internal Server Error'>"
    ],
    "tipos": {},
    "columnas": [],
@@ -3103,25 +3103,25 @@
    "fuente": "mad",
    "region": "Madrid",
    "url": "https://datos.comunidad.madrid/dataset/ef437c50-5b26-4843-92c3-d8eef5507fac/resource/260e80ac-2062-41f6-9f96-4902675b1078/download/alojamientos_turisticos.csv",
-   "filas": 8091,
+   "filas": 8084,
    "resultado": {
     "ya estaba": 1128,
-    "añadido (ubicación aproximada)": 1133,
-    "repetido en la fuente": 181,
-    "sin nombre": 2298,
+    "añadido (ubicación aproximada)": 1136,
+    "repetido en la fuente": 183,
+    "sin nombre": 2302,
     "sin ubicación": 25,
-    "excluido (VUT, camping...)": 3326
+    "excluido (VUT, camping...)": 3310
    },
    "errores": [],
    "tipos": {
     "HOTEL": 522,
     "HOSTAL": 469,
-    "CASA HUESPEDES": 453,
-    "APART-TURISTICO": 292,
+    "CASA HUESPEDES": 456,
+    "APART-TURISTICO": 293,
     "PENSION": 252,
     "CASA RURAL": 154,
     "APARTAMENTO RURAL": 125,
-    "HOSTERIAS": 83,
+    "HOSTERIAS": 84,
     "HOTEL RURAL": 64,
     "HOTEL-APART.": 53,
     "CAMPING": 20
@@ -3298,11 +3298,11 @@
    "fuente": "overture",
    "region": "España",
    "url": "/tmp/overture-es.json",
-   "filas": 42386,
+   "filas": 45218,
    "resultado": {
-    "añadido": 18416,
-    "ya estaba": 20546,
-    "repetido en la fuente": 3424
+    "ya estaba": 21706,
+    "añadido": 19500,
+    "repetido en la fuente": 4012
    },
    "errores": []
   }
